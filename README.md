@@ -38,7 +38,7 @@ sem quebrar a carga em buracos, lombadas, paralelepípedo e curvas fechadas.
 
 - **Entregas com carga frágil:** buracos, lombadas, costela de vaca, curvas e batidas quebram ovos; o pagamento é por dúzia inteira e no prazo.
 - **Mapa único com progressão:** Araraquara desde o início; a estrada para **Américo Brasiliense** abre no nível 5 e para **São Carlos** no nível 10.
-- **Garagem:** pintura, capacidade, suspensão reforçada, tanque de gasolina, motor **AP 1.8** e **AP 1.8 Turbo**, nitro e a **Kombi** (nível 15).
+- **Garagem:** pintura, capacidade, suspensão reforçada, tanque de gasolina, motor **AP 1.8** e **AP 1.8 Turbo**, nitro, o jipinho **Niva** 4x4 com quebra-mato (nível 10) e a **Kombi** (nível 15).
 - **Gasolina e postos:** consumo por distância e carga, postos em cada cidade e guincho em caso de pane seca.
 - **Cidade viva:** semáforos, radar, placas, carros andando e pedestres.
 - **Noite com chuva:** faróis, relâmpagos com trovão e zumbis atravessando a rua.
