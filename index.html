@@ -314,7 +314,7 @@ const TL=[{x:0,z:0},{x:40,z:0},{x:40,z:-40},{x:80,z:40},{x:-40,z:40},{x:40,z:480
 const VEH={parati:{id:'parati',name:'Parati',cap0:40,capStep:10,tank0:40,maxV:27,acc:4.6,grip:1,roll:1,lat:5.5,half:1.25,cons:.008,price:0,lvl:1},
   kombi:{id:'kombi',name:'Kombi',cap0:100,capStep:20,tank0:45,maxV:22,acc:3.6,grip:.86,roll:2.1,lat:4.6,half:1.45,cons:.0105,price:6000,lvl:15}};
 const DEF_SAVE={v:1,xp:0,cash:0,veh:'parati',owned:{parati:true,kombi:false},col:{parati:0x1f3a2c,kombi:0x2f6fa8},cap:0,susp:0,tank:0,fuel:null,cannon:0,nitro:0,motor:0};
-const MOTOR=[{name:'1.6 original',spd:1,acc:1},{name:'AP 1.8',spd:1.1,acc:1.12,price:1200},{name:'AP 1.8 Turbo',spd:1.265,acc:1.3,price:2500}];
+const MOTOR=[{name:'1.6 original',spd:1,acc:1},{name:'AP 1.8',spd:1.1,acc:1.12,price:1200},{name:'AP 1.8 Turbo',spd:1.265,acc:1.3,price:3000}];
 const ZLVL=8;const CAN=[{dmg:1,rate:.45},{dmg:1.5,rate:.36},{dmg:2,rate:.28},{dmg:3,rate:.2}];const NIT=[null,{mult:1.3,acc:3,cap:3},{mult:1.42,acc:4,cap:4},{mult:1.55,acc:5.5,cap:5.5}];let boosting=false;
 function cleanSave(o){const d=JSON.parse(JSON.stringify(DEF_SAVE));if(!o||typeof o!=='object')return d;const n=(v,a,b,def)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):def;
   d.xp=n(o.xp,0,1e7,0);d.cash=n(o.cash,-1e6,1e8,0);d.veh=o.veh==='kombi'&&o.owned&&o.owned.kombi?'kombi':'parati';d.owned.kombi=!!(o.owned&&o.owned.kombi);
@@ -802,7 +802,15 @@ function addCannon(V,y,z,fz){const g=new THREE.Group();g.position.set(0,y,z);V.b
   const hop=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.3),lam(0xcdbf9f));hop.position.set(0,.1,-.3);tur.add(hop);
   const muzzle=new THREE.Object3D();muzzle.position.set(0,.13,.92);tur.add(muzzle);g.visible=false;V.cannon=g;V.turret=tur;V.muzzle=muzzle;V.turretAim=0;
   const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowCanvas('rgba(255,245,210,1)','rgba(255,120,30,.75)'),blending:THREE.AdditiveBlending,depthWrite:false}));fl.position.set(.5,.36,fz);fl.scale.set(.9,.9,1);fl.visible=false;V.body.add(fl);V.flame=fl;}
-addCannon(PARATI,1.44,-.55,-2.3);addCannon(KOMBI,2.0,-.2,-2.5);let P=SV.veh==='kombi'?KOMBI:PARATI;(P===KOMBI?PARATI:KOMBI).car.visible=false;
+addCannon(PARATI,1.44,-.55,-2.3);
+{const g=new THREE.Group();g.position.set(0,.875,1.42);g.rotation.x=.078;PARATI.body.add(g);const blk=new THREE.MeshStandardMaterial({color:0x111213,roughness:.6});
+  const sh=new THREE.Shape();sh.moveTo(-.34,0);sh.lineTo(-.25,.13);sh.lineTo(.25,.13);sh.lineTo(.34,0);sh.lineTo(-.34,0);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:.66,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:1});geo.translate(0,0,-.33);
+  const sc=new THREE.Mesh(geo,PARATI.paint);sc.castShadow=true;g.add(sc);
+  const hole=new THREE.Mesh(new THREE.BoxGeometry(.46,.085,.03),blk);hole.position.set(0,.065,.345);g.add(hole);
+  for(let i=0;i<3;i++){const fin=new THREE.Mesh(new THREE.BoxGeometry(.012,.08,.035),PARATI.paint);fin.position.set(-.12+i*.12,.065,.35);g.add(fin);}
+  g.visible=false;PARATI.scoop=g;}
+function updMotorLook(){PARATI.scoop.visible=SV.motor>=2;}addCannon(KOMBI,2.0,-.2,-2.5);let P=SV.veh==='kombi'?KOMBI:PARATI;(P===KOMBI?PARATI:KOMBI).car.visible=false;
 function parkIdle(){const o=P===PARATI?KOMBI:PARATI,oid=o===KOMBI?'kombi':'parati';o.spot.visible=false;o.glows.visible=false;o.headMat.emissive.set(0);o.car.visible=!!SV.owned[oid];o.car.position.set(-298,0,-18.5);o.car.rotation.set(0,Math.PI,0);o.body.position.set(0,0,0);o.body.rotation.set(0,0,0);idleBox.on=o.car.visible;}
 const idleBox={x0:-299.2,x1:-296.8,z0:-21,z1:-16,on:false};boxes.push(idleBox);
 function selectVeh(id){SV.veh=id;P.car.visible=false;P.spot.visible=false;P.glows.visible=false;P=id==='kombi'?KOMBI:PARATI;P.car.visible=true;P.paint.color.set(SV.col[id]);VS=vehSpec();setLights(lightsOn);parkIdle();}
@@ -944,14 +952,14 @@ $('#gBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='use'){selectVeh(b.dataset.v);saveNow();msg=`${VS.name} pronta para o próximo turno.`;}
   if(a==='buy'){const v=VEH[b.dataset.v];if(SV.cash>=v.price&&LVL>=v.lvl){SV.cash-=v.price;SV.owned[v.id]=true;selectVeh(v.id);saveNow();msg=`${v.name} comprada! Ela já está na garagem.`;}}
   if(a==='paint'){const c=+b.dataset.c;if(SV.col[SV.veh]===c)return;if(SV.cash<PAINT){msg='Caixa insuficiente para a pintura.';}else{SV.cash-=PAINT;SV.col[SV.veh]=c;P.paint.color.set(c);saveNow();msg='Pintura nova!';}}
-  if(a==='motor'){const nx=MOTOR[SV.motor+1];if(nx&&SV.cash>=nx.price){SV.cash-=nx.price;SV.motor++;VS=vehSpec();saveNow();msg=`Motor ${nx.name} instalado na Parati!`;}}
+  if(a==='motor'){const nx=MOTOR[SV.motor+1];if(nx&&SV.cash>=nx.price){SV.cash-=nx.price;SV.motor++;VS=vehSpec();saveNow();msg=`Motor ${nx.name} instalado na Parati!`;updMotorLook();}}
   if(a==='zup'){const u=ZUPS.find(x=>x.k===b.dataset.k),l=SV[u.k];if(l<3&&SV.cash>=u.prices[l]){SV.cash-=u.prices[l];SV[u.k]++;saveNow();document.documentElement.classList.toggle('hasnitro',SV.nitro>0);msg=u.k==='nitro'&&l===0?'Nitro instalado!':`${u.name} melhorado.`;}}
   if(a==='up'){const u=UPS.find(x=>x.k===b.dataset.k),l=SV[u.k];if(l<3&&SV.cash>=u.prices[l]){SV.cash-=u.prices[l];SV[u.k]++;VS=vehSpec();saveNow();msg=`${u.name} melhorada.`;}}
   if(a==='copy'){const code=encodeSave();let ok=false;try{navigator.clipboard.writeText(code).then(()=>{const m=$('#gMsg');if(m)m.textContent='Código copiado. Cole no outro aparelho em Garagem > Colar código.';}).catch(()=>{});ok=true;}catch(_){}
     renderGarage(ok?'Copiando o código…':'');$('#codeBox').innerHTML='<textarea id="code" readonly></textarea>';$('#code').value=code;$('#code').select();return;}
   if(a==='paste'){renderGarage();$('#codeBox').innerHTML='<textarea id="code" placeholder="Cole aqui o código NINHO1..."></textarea><button class="gbtn" data-a="load" style="margin-top:8px">Carregar progresso</button>';$('#code').focus();return;}
-  if(a==='load'){const t=($('#code').value||'').trim();try{if(!t.startsWith('NINHO1.'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));SV=cleanSave(o);LVL=levelOf(SV.xp);PARATI.paint.color.set(SV.col.parati);KOMBI.paint.color.set(SV.col.kombi);selectVeh(SV.veh);applyUnlocks();saveNow();msg='Progresso carregado!';}catch(_){msg='Código inválido. Confira se copiou ele inteiro.';}}
-  if(a==='reset'){if(!resetArm){resetArm=true;renderGarage('Isso apaga nível, caixa, melhorias e a Kombi. Toque de novo para confirmar.');return;}resetArm=false;SV=cleanSave(null);LVL=1;PARATI.paint.color.set(SV.col.parati);KOMBI.paint.color.set(SV.col.kombi);selectVeh('parati');applyUnlocks();saveNow();msg='Progresso zerado. Começando do nível 1.';}
+  if(a==='load'){const t=($('#code').value||'').trim();try{if(!t.startsWith('NINHO1.'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));SV=cleanSave(o);LVL=levelOf(SV.xp);PARATI.paint.color.set(SV.col.parati);KOMBI.paint.color.set(SV.col.kombi);selectVeh(SV.veh);applyUnlocks();updMotorLook();saveNow();msg='Progresso carregado!';}catch(_){msg='Código inválido. Confira se copiou ele inteiro.';}}
+  if(a==='reset'){if(!resetArm){resetArm=true;renderGarage('Isso apaga nível, caixa, melhorias e a Kombi. Toque de novo para confirmar.');return;}resetArm=false;SV=cleanSave(null);LVL=1;PARATI.paint.color.set(SV.col.parati);KOMBI.paint.color.set(SV.col.kombi);selectVeh('parati');applyUnlocks();updMotorLook();saveNow();msg='Progresso zerado. Começando do nível 1.';}
   renderGarage(msg);});
 $('#bGar').onclick=()=>openGarage('menu');
 const IS_ADM=false;if(IS_ADM)$('#bAdm').hidden=false;
@@ -966,7 +974,7 @@ $('#admBody').addEventListener('click',e=>{const b=e.target.closest('button');if
   if(a==='lv15'){SV.xp=Math.max(SV.xp,xpFor(15));m='Nível 15 ou mais.';}
   if(a==='maxup'){SV.cap=SV.susp=SV.tank=SV.cannon=SV.nitro=3;SV.motor=2;m='Todas as melhorias no máximo.';}
   if(a==='fuel'){SV.fuel=null;m='Tanque cheio no próximo turno.';}
-  LVL=levelOf(SV.xp);applyUnlocks();VS=vehSpec();document.documentElement.classList.toggle('hasnitro',SV.nitro>0);saveNow();renderAdm(m);});$('#toGar').onclick=()=>openGarage('end');
+  LVL=levelOf(SV.xp);applyUnlocks();VS=vehSpec();updMotorLook();document.documentElement.classList.toggle('hasnitro',SV.nitro>0);saveNow();renderAdm(m);});$('#toGar').onclick=()=>openGarage('end');
 
 /* ---------- physics ---------- */
 function surfaceAt(x,z,rd,seg){if(inRect(x,z,-5,85,-45,45))return'cobble';for(const c of CITIES)if(inRect(x,z,c.x0,c.x1,c.z0,c.z1))return'asphalt';if(hwyDist(x,z)<6.4)return'asphalt';if(rd<4.9)return seg===WASH?'wash':'dirt';if(inRect(x,z,-368,-288,-55,55))return'yard';return'grass';}
@@ -1117,7 +1125,7 @@ function visuals(dt,I,playing){
 }
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
 const dpr=Math.min(2,devicePixelRatio||1);function sizeMini(){const s=mini.clientWidth||150;mini.width=mini.height=Math.round(s*dpr);}new ResizeObserver(sizeMini).observe(mini);
-OCC=[houses,roofs,...TOWERS];
+OCC=[houses,roofs,...TOWERS];updMotorLook();
 setEnv(false);applyQual();applyUnlocks();parkIdle();showBest();document.documentElement.classList.toggle('hasnitro',SV.nitro>0);
 $('#loadmsg').textContent='';$('#bDay').disabled=false;$('#bNight').disabled=false;
 requestAnimationFrame(frame);
