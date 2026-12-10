@@ -313,17 +313,18 @@ const TL=[{x:0,z:0},{x:40,z:0},{x:40,z:-40},{x:80,z:40},{x:-40,z:40},{x:40,z:480
 /* vehicles & save */
 const VEH={parati:{id:'parati',name:'Parati',cap0:40,capStep:10,tank0:40,maxV:27,acc:4.6,grip:1,roll:1,lat:5.5,half:1.25,cons:.008,price:0,lvl:1},
   kombi:{id:'kombi',name:'Kombi',cap0:100,capStep:20,tank0:45,maxV:22,acc:3.6,grip:.86,roll:2.1,lat:4.6,half:1.45,cons:.0105,price:6000,lvl:15}};
-const DEF_SAVE={v:1,xp:0,cash:0,veh:'parati',owned:{parati:true,kombi:false},col:{parati:0x1f3a2c,kombi:0x2f6fa8},cap:0,susp:0,tank:0,fuel:null,cannon:0,nitro:0};
+const DEF_SAVE={v:1,xp:0,cash:0,veh:'parati',owned:{parati:true,kombi:false},col:{parati:0x1f3a2c,kombi:0x2f6fa8},cap:0,susp:0,tank:0,fuel:null,cannon:0,nitro:0,motor:0};
+const MOTOR=[{name:'1.6 original',spd:1,acc:1},{name:'AP 1.8',spd:1.1,acc:1.12,price:1200},{name:'AP 1.8 Turbo',spd:1.265,acc:1.3,price:2500}];
 const ZLVL=8;const CAN=[{dmg:1,rate:.45},{dmg:1.5,rate:.36},{dmg:2,rate:.28},{dmg:3,rate:.2}];const NIT=[null,{mult:1.3,acc:3,cap:3},{mult:1.42,acc:4,cap:4},{mult:1.55,acc:5.5,cap:5.5}];let boosting=false;
 function cleanSave(o){const d=JSON.parse(JSON.stringify(DEF_SAVE));if(!o||typeof o!=='object')return d;const n=(v,a,b,def)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):def;
   d.xp=n(o.xp,0,1e7,0);d.cash=n(o.cash,-1e6,1e8,0);d.veh=o.veh==='kombi'&&o.owned&&o.owned.kombi?'kombi':'parati';d.owned.kombi=!!(o.owned&&o.owned.kombi);
-  if(o.col){d.col.parati=n(o.col.parati,0,0xffffff,d.col.parati);d.col.kombi=n(o.col.kombi,0,0xffffff,d.col.kombi);}d.cap=n(o.cap,0,3,0)|0;d.susp=n(o.susp,0,3,0)|0;d.tank=n(o.tank,0,3,0)|0;d.fuel=o.fuel==null?null:n(o.fuel,0,200,null);d.cannon=n(o.cannon,0,3,0)|0;d.nitro=n(o.nitro,0,3,0)|0;return d;}
+  if(o.col){d.col.parati=n(o.col.parati,0,0xffffff,d.col.parati);d.col.kombi=n(o.col.kombi,0,0xffffff,d.col.kombi);}d.cap=n(o.cap,0,3,0)|0;d.susp=n(o.susp,0,3,0)|0;d.tank=n(o.tank,0,3,0)|0;d.fuel=o.fuel==null?null:n(o.fuel,0,200,null);d.cannon=n(o.cannon,0,3,0)|0;d.nitro=n(o.nitro,0,3,0)|0;d.motor=n(o.motor,0,2,0)|0;return d;}
 let SV=(()=>{try{return cleanSave(JSON.parse(localStorage.getItem('ninho_save')||'null'));}catch(e){return cleanSave(null);}})();
 function saveNow(){try{localStorage.setItem('ninho_save',JSON.stringify(SV));}catch(e){}}
 function xpFor(n){return n<=1?0:Math.round(40*Math.pow(n-1,1.75));}
 function levelOf(xp){let n=1;while(n<99&&xp>=xpFor(n+1))n++;return n;}
 let LVL=levelOf(SV.xp);
-function vehSpec(){const v=VEH[SV.veh];return Object.assign({},v,{cap:v.cap0+SV.cap*v.capStep,tank:v.tank0+SV.tank*15,susp:[1,.8,.65,.5][SV.susp]});}
+function vehSpec(){const v=VEH[SV.veh];const M=v.id==='parati'?MOTOR[SV.motor]:MOTOR[0];return Object.assign({},v,{cap:v.cap0+SV.cap*v.capStep,tank:v.tank0+SV.tank*15,susp:[1,.8,.65,.5][SV.susp],maxV:v.maxV*M.spd,acc:v.acc*M.acc});}
 let VS=vehSpec();
 const LOMB=[{x:580,z:40,d:'x'},{x:20,z:480,d:'x'},{x:-60,z:0,d:'x'},{x:20,z:40,d:'x'},{x:100,z:-40,d:'x'},{x:0,z:-60,d:'z'},{x:80,z:60,d:'z'},{x:-40,z:60,d:'z'},{x:120,z:20,d:'z'},{x:-20,z:-120,d:'x'}];
 const boxes=[],circles=[];
@@ -930,6 +931,7 @@ function renderGarage(msg){VS=vehSpec();const dots=n=>`<span class="dots">${[0,1
   <div class="gsec"><h3>Veículo</h3><div class="vehs">${vcard('parati')}${vcard('kombi')}</div></div>
   <div class="gsec"><h3>Pintura da ${VS.name} · ${fmtR(PAINT)}</h3><div class="sw">${COLORS.map(([c,n])=>`<button data-a="paint" data-c="${c}" class="${SV.col[SV.veh]===c?'sel':''}" style="background:#${c.toString(16).padStart(6,'0')}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>
   <div class="gsec"><h3>Melhorias</h3>${UPS.map(u=>{const l=SV[u.k];return `<div class="up"><div><b>${u.name}</b>${dots(l)}<small>${u.info()}${u.k==='cap'?' · vale para os dois veículos':''}</small></div>${l<3?`<button class="gbtn" data-a="up" data-k="${u.k}" ${SV.cash<u.prices[l]?'disabled':''}>${fmtR(u.prices[l])}</button>`:'<button class="gbtn alt" disabled>Máximo</button>'}</div>`;}).join('')}</div>
+  <div class="gsec"><h3>Motor da Parati</h3>${(()=>{const m=SV.motor,cur=MOTOR[m],nx=MOTOR[m+1],top=k=>Math.round(VEH.parati.maxV*MOTOR[k].spd*3.6);return `<div class="up"><div><b>${cur.name}</b><span class="dots">${[1,2].map(i=>`<i class="${i<=m?'on':''}"></i>`).join('')}</span><small>Velocidade máxima ${top(m)} km/h${nx?` → ${top(m+1)} km/h com o ${nx.name} (+${m?15:10}%)`:', no máximo'}${SV.veh!=='parati'?' · vale só para a Parati':''}</small></div>${nx?`<button class="gbtn" data-a="motor" ${SV.cash<nx.price?'disabled':''}>${nx.name} · ${fmtR(nx.price)}</button>`:'<button class="gbtn alt" disabled>Máximo</button>'}</div>`;})()}</div>
   <div class="gsec"><h3>Noite dos Zumbis</h3>${LVL>=ZLVL?ZUPS.map(u=>{const l=SV[u.k];return `<div class="up"><div><b>${u.name}</b>${dots(l)}<small>${u.info()}</small></div>${l<3?`<button class="gbtn" data-a="zup" data-k="${u.k}" ${SV.cash<u.prices[l]?'disabled':''}>${u.k==='nitro'&&l===0?'Comprar ':''}${fmtR(u.prices[l])}</button>`:'<button class="gbtn alt" disabled>Máximo</button>'}</div>`;}).join(''):`<small style="display:block">Libera no nível ${ZLVL}: canhão de ovos no teto e nitro.</small>`}</div>
   <div class="gsec"><h3>Progresso salvo neste aparelho</h3><div class="prog"><button class="gbtn alt" data-a="copy">Copiar código</button><button class="gbtn alt" data-a="paste">Colar código</button><button class="gbtn alt" data-a="reset">${resetArm?'Toque de novo para zerar':'Zerar progresso'}</button></div><div id="codeBox"></div></div>
   <p id="gMsg">${msg||''}</p><div class="gfoot"><button class="gbtn" style="width:100%" data-a="back">Voltar</button></div>`;}
@@ -942,6 +944,7 @@ $('#gBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='use'){selectVeh(b.dataset.v);saveNow();msg=`${VS.name} pronta para o próximo turno.`;}
   if(a==='buy'){const v=VEH[b.dataset.v];if(SV.cash>=v.price&&LVL>=v.lvl){SV.cash-=v.price;SV.owned[v.id]=true;selectVeh(v.id);saveNow();msg=`${v.name} comprada! Ela já está na garagem.`;}}
   if(a==='paint'){const c=+b.dataset.c;if(SV.col[SV.veh]===c)return;if(SV.cash<PAINT){msg='Caixa insuficiente para a pintura.';}else{SV.cash-=PAINT;SV.col[SV.veh]=c;P.paint.color.set(c);saveNow();msg='Pintura nova!';}}
+  if(a==='motor'){const nx=MOTOR[SV.motor+1];if(nx&&SV.cash>=nx.price){SV.cash-=nx.price;SV.motor++;VS=vehSpec();saveNow();msg=`Motor ${nx.name} instalado na Parati!`;}}
   if(a==='zup'){const u=ZUPS.find(x=>x.k===b.dataset.k),l=SV[u.k];if(l<3&&SV.cash>=u.prices[l]){SV.cash-=u.prices[l];SV[u.k]++;saveNow();document.documentElement.classList.toggle('hasnitro',SV.nitro>0);msg=u.k==='nitro'&&l===0?'Nitro instalado!':`${u.name} melhorado.`;}}
   if(a==='up'){const u=UPS.find(x=>x.k===b.dataset.k),l=SV[u.k];if(l<3&&SV.cash>=u.prices[l]){SV.cash-=u.prices[l];SV[u.k]++;VS=vehSpec();saveNow();msg=`${u.name} melhorada.`;}}
   if(a==='copy'){const code=encodeSave();let ok=false;try{navigator.clipboard.writeText(code).then(()=>{const m=$('#gMsg');if(m)m.textContent='Código copiado. Cole no outro aparelho em Garagem > Colar código.';}).catch(()=>{});ok=true;}catch(_){}
@@ -961,7 +964,7 @@ $('#admBody').addEventListener('click',e=>{const b=e.target.closest('button');if
   if(a==='xp'){SV.xp=xpFor(LVL+1);m='Subiu um nível.';}
   if(a==='lv8'){SV.xp=Math.max(SV.xp,xpFor(8));m='Nível 8 ou mais.';}
   if(a==='lv15'){SV.xp=Math.max(SV.xp,xpFor(15));m='Nível 15 ou mais.';}
-  if(a==='maxup'){SV.cap=SV.susp=SV.tank=SV.cannon=SV.nitro=3;m='Todas as melhorias no máximo.';}
+  if(a==='maxup'){SV.cap=SV.susp=SV.tank=SV.cannon=SV.nitro=3;SV.motor=2;m='Todas as melhorias no máximo.';}
   if(a==='fuel'){SV.fuel=null;m='Tanque cheio no próximo turno.';}
   LVL=levelOf(SV.xp);applyUnlocks();VS=vehSpec();document.documentElement.classList.toggle('hasnitro',SV.nitro>0);saveNow();renderAdm(m);});$('#toGar').onclick=()=>openGarage('end');
 
