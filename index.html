@@ -315,12 +315,13 @@ const TL=[{x:0,z:0},{x:40,z:0},{x:40,z:-40},{x:80,z:40},{x:-40,z:40},{x:40,z:480
 const VEH={parati:{id:'parati',name:'Parati',cap0:40,capStep:10,tank0:40,maxV:27,acc:4.6,grip:1,roll:1,lat:5.5,half:1.25,cons:.008,price:0,lvl:1},
   kombi:{id:'kombi',name:'Kombi',cap0:100,capStep:20,tank0:45,maxV:22,acc:3.6,grip:.86,roll:2.1,lat:4.6,half:1.45,cons:.0105,price:6000,lvl:15},
   niva:{id:'niva',name:'Niva',cap0:30,capStep:8,tank0:42,maxV:25,acc:4.4,grip:1.08,roll:1.3,lat:6,half:1.1,cons:.0095,price:4500,lvl:10,tough:.65,off:.35,zres:.45}};
-const DEF_SAVE={v:1,xp:0,cash:0,veh:'parati',owned:{parati:true,kombi:false,niva:false},col:{parati:0x1f3a2c,kombi:0x2f6fa8,niva:0x5d6b3e},cap:0,susp:0,tank:0,fuel:null,cannon:0,nitro:0,motor:0};
+const DEF_SAVE={v:1,xp:0,cash:0,veh:'parati',owned:{parati:true,kombi:false,niva:false},col:{parati:0x1f3a2c,kombi:0x2f6fa8,niva:0x5d6b3e},cap:0,susp:0,tank:0,fuel:null,cannon:0,nitro:0,motor:0,feed:200};
+const FEED_PRICE=120;
 const MOTOR=[{name:'1.6 original',spd:1,acc:1},{name:'AP 1.8',spd:1.1,acc:1.12,price:1200},{name:'AP 1.8 Turbo',spd:1.265,acc:1.3,price:3000}];
 const ZLVL=8;const CAN=[{dmg:1,rate:.45},{dmg:1.5,rate:.36},{dmg:2,rate:.28},{dmg:3,rate:.2}];const NIT=[null,{mult:1.3,acc:3,cap:3},{mult:1.42,acc:4,cap:4},{mult:1.55,acc:5.5,cap:5.5}];let boosting=false;
 function cleanSave(o){const d=JSON.parse(JSON.stringify(DEF_SAVE));if(!o||typeof o!=='object')return d;const n=(v,a,b,def)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):def;
   d.xp=n(o.xp,0,1e7,0);d.cash=n(o.cash,-1e6,1e8,0);d.owned.kombi=!!(o.owned&&o.owned.kombi);d.owned.niva=!!(o.owned&&o.owned.niva);d.veh=(o.veh==='kombi'||o.veh==='niva')&&d.owned[o.veh]?o.veh:'parati';
-  if(o.col){d.col.parati=n(o.col.parati,0,0xffffff,d.col.parati);d.col.kombi=n(o.col.kombi,0,0xffffff,d.col.kombi);d.col.niva=n(o.col.niva,0,0xffffff,d.col.niva);}d.cap=n(o.cap,0,3,0)|0;d.susp=n(o.susp,0,3,0)|0;d.tank=n(o.tank,0,3,0)|0;d.fuel=o.fuel==null?null:n(o.fuel,0,200,null);d.cannon=n(o.cannon,0,3,0)|0;d.nitro=n(o.nitro,0,3,0)|0;d.motor=n(o.motor,0,2,0)|0;return d;}
+  if(o.col){d.col.parati=n(o.col.parati,0,0xffffff,d.col.parati);d.col.kombi=n(o.col.kombi,0,0xffffff,d.col.kombi);d.col.niva=n(o.col.niva,0,0xffffff,d.col.niva);}d.cap=n(o.cap,0,3,0)|0;d.susp=n(o.susp,0,3,0)|0;d.tank=n(o.tank,0,3,0)|0;d.fuel=o.fuel==null?null:n(o.fuel,0,200,null);d.cannon=n(o.cannon,0,3,0)|0;d.nitro=n(o.nitro,0,3,0)|0;d.motor=n(o.motor,0,2,0)|0;d.feed=n(o.feed,0,1e5,200);return d;}
 let SV=(()=>{try{return cleanSave(JSON.parse(localStorage.getItem('ninho_save')||'null'));}catch(e){return cleanSave(null);}})();
 function saveNow(){try{localStorage.setItem('ninho_save',JSON.stringify(SV));}catch(e){}}
 function xpFor(n){return n<=1?0:Math.round(40*Math.pow(n-1,1.75));}
@@ -529,9 +530,15 @@ const pkBody=inst(pkB,lam(0xffffff),260,true),pkCab=inst(pkC,lam(0x253038),260,t
 function parkCar(x,z,h){put(pkBody,x,.65,z,1,1,1,pcCols[Math.floor(rnd()*pcCols.length)],h);const sx=Math.sin(h),cz=Math.cos(h);put(pkCab,x-sx*.2,1.25,z-cz*.2,1,1,1,undefined,h);
   for(const[lx,lz]of[[.75,1.25],[-.75,1.25],[.75,-1.25],[-.75,-1.25]])put(pkWheel,x+cz*lx+sx*lz,.3,z-sx*lx+cz*lz,1,1,1,undefined,h);circles.push({x:x+sx*1.2,z:z+cz*1.2,r:.95},{x:x-sx*1.2,z:z-cz*1.2,r:.95});}
 function stalls45(fixed,from,to,axis,dir){/* axis 'z': strip along z at x=fixed growing toward dir(+1/-1 in x); axis 'x': along x at z=fixed growing +z */
-  for(let t=from;t<to;t+=3.4){if(axis==='z'){if(Math.abs(t)<10)continue;put(pLines,fixed+dir*2.6,.035,t+2.6,.12,1,7.35,undefined,Math.atan2(dir,1));if(t+3.4<to&&Math.abs(t+1.7)>10&&rnd()<.3)parkCar(fixed+dir*2.55,t+4.3,Math.atan2(dir,1));}
-    else{if(Math.abs(t-40)<12)continue;put(pLines,t+2.6,.035,fixed+2.6,.12,1,7.35,undefined,Math.PI/4);if(t+3.4<to&&Math.abs(t+1.7-40)>12&&rnd()<.3)parkCar(t+4.3,fixed+2.55,Math.PI/4);}}}
+  for(let t=from;t<to;t+=3.4){if(axis==='z'){if(Math.abs(t)<10)continue;put(pLines,fixed+dir*2.6,.035,t+2.6,.12,1,7.35,undefined,Math.atan2(dir,1));if(t+3.4<to&&Math.abs(t+1.7)>10&&rnd()<.12)parkCar(fixed+dir*2.55,t+4.3,Math.atan2(dir,1));}
+    else{if(Math.abs(t-40)<12)continue;put(pLines,t+2.6,.035,fixed+2.6,.12,1,7.35,undefined,Math.PI/4);if(t+3.4<to&&Math.abs(t+1.7-40)>12&&rnd()<.12)parkCar(t+4.3,fixed+2.55,Math.PI/4);}}}
 stalls45(165,-198,114,'z',1);stalls45(-85,-198,114,'z',-1);stalls45(125,-78,156,'x',1);
+const grRail=inst(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0xb9bec2,metalness:.55,roughness:.35,envMap:envDay}),260,true),grPost=inst(new THREE.BoxGeometry(.12,.75,.12),lam(0x6e7478),900,false);
+function guardrail(axis,fixed,from,to,skip){for(let t=from;t<to;t+=17){const a=t,b=Math.min(t+13,to);if(skip(a)||skip(b)||skip((a+b)/2))continue;const L=b-a,m=(a+b)/2;
+    if(axis==='z'){put(grRail,fixed,.55,m,.1,.32,L);boxes.push({x0:fixed-.15,x1:fixed+.15,z0:a,z1:b});for(let q=a;q<=b+.01;q+=2)put(grPost,fixed,.38,q,1,1,1);}
+    else{put(grRail,m,.55,fixed,L,.32,.1);boxes.push({x0:a,x1:b,z0:fixed-.15,z1:fixed+.15});for(let q=a;q<=b+.01;q+=2)put(grPost,q,.38,fixed,1,1,1);}}}
+guardrail('z',165.35,-200,118,t=>Math.abs(t)<10);guardrail('z',-85.35,-200,118,t=>Math.abs(t)<10);guardrail('x',125.35,-80,160,t=>Math.abs(t-40)<13);
+grRail.instanceMatrix.needsUpdate=true;grPost.instanceMatrix.needsUpdate=true;
 /* Atacadinho: big market with a big lot */
 {const ax=-10,az=-262;const add=(geo,mat,x,y,z,sh)=>{const m=mesh(geo,mat,x,y,z,sh!==false);return m;};
   const corr=ctex(64,64,(g,w,h)=>{g.fillStyle='#e9e5dc';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=8){g.fillStyle='rgba(120,115,105,.35)';g.fillRect(x,0,2,h);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(x+3,0,1,h);}},[12,2]);
@@ -543,7 +550,7 @@ stalls45(165,-198,114,'z',1);stalls45(-85,-198,114,'z',-1);stalls45(125,-78,156,
   for(let k=0;k<4;k++)add(new THREE.BoxGeometry(3.2,3,.3),lam(0x3a4148),ax-24+k*5,1.5,az-15.1,false);
   {const cg=new THREE.BoxGeometry(.6,.9,1.1),cm=lam(0x9aa3a8);for(let k=0;k<6;k++)add(cg,cm,ax+12+k*.35,.6,az+16.8+k*.05,false);}
   boxes.push({x0:ax-28,x1:ax+28,z0:az-15,z1:az+15});circles.push({x:ax-7.5,z:az+18.8,r:.3},{x:ax+7.5,z:az+18.8,r:.3});
-  for(const zr of[-226,-221.4])for(let x=-46;x<27;x+=2.6){const c=x+1.3;if(c>-17&&c<-3)continue;put(pLines,x,.035,zr,.12,1,4.6);if(rnd()<.55)parkCar(c,zr,zr<-224?0:Math.PI);}
+  for(const zr of[-226,-221.4])for(let x=-46;x<27;x+=2.6){const c=x+1.3;if(c>-17&&c<-3)continue;put(pLines,x,.035,zr,.12,1,4.6);if(rnd()<.28)parkCar(c,zr,zr<-224?0:Math.PI);}
   for(const[x,z]of[[-40,-214],[20,-214],[-40,-236],[20,-236],[-10,-214]]){put(posts,x,3,z,1,1,1);put(bulbs,x,6.1,z,1,1,1);circles.push({x,z,r:.2});}}
 /* juice factory */
 {const fx=115,fz=-266;const wallM=lam(0xd8d4ca),roofM=lam(0x9aa3a6),glassM=lam(0x5d7488);
@@ -967,7 +974,7 @@ const C={x:GRANJA.x+2,z:0,h:Math.PI/2,vx:0,vz:0,steer:0,brakeHold:0,vf:0};
 const Bn={y:0,v:0};
 let G=null,camMode=1,shake=0,orbit=0,hitCd=0,breakAcc=0;
 const cont={};let contT=0;const hints={};
-function newGame(mode){VS=vehSpec();resetZombieMode();const zm=mode==='zumbi';G={mode,zm,night:mode!=='day',running:true,paused:false,t:0,dayLen:zm?330:360+(LVL>=5?60:0)+(LVL>=10?90:0),hp:100,wave:0,waveBreak:4,toSpawn:0,spawnT:0,kills:0,wavesDone:0,fireCd:0,shots:0,lost:false,nitroT:SV.nitro?NIT[SV.nitro].cap:0,money:0,eggs:VS.cap*12,loadedDz:VS.cap,fuel:Math.min(VS.tank,SV.fuel==null?VS.tank:SV.fuel),fuelL:0,fuelCost:0,fuelSpent:0,dryT:0,xpGain:0,brokenLoad:0,brokenTotal:0,deliveredDz:0,onTime:0,late:0,orders:[],nextOrder:40,fines:0,inNode:-1,radarCd:0,loadT:0,delT:0,noEggMsg:false};
+function newGame(mode){VS=vehSpec();resetZombieMode();const zm=mode==='zumbi';G={mode,zm,night:mode!=='day',running:true,paused:false,t:0,dayLen:zm?330:360+(LVL>=5?60:0)+(LVL>=10?90:0),hp:100,wave:0,waveBreak:4,toSpawn:0,spawnT:0,kills:0,wavesDone:0,fireCd:0,shots:0,lost:false,nitroT:SV.nitro?NIT[SV.nitro].cap:0,money:0,eggs:VS.cap*12,loadedDz:VS.cap,fuel:Math.min(VS.tank,SV.fuel==null?VS.tank:SV.fuel),fuelL:0,fuelCost:0,fuelSpent:0,feedUsed:0,feedSpent:0,dryT:0,xpGain:0,brokenLoad:0,brokenTotal:0,deliveredDz:0,onTime:0,late:0,orders:[],nextOrder:40,fines:0,inNode:-1,radarCd:0,loadT:0,delT:0,noEggMsg:false};
   Object.assign(C,{x:GRANJA.x+2,z:0,h:Math.PI/2,vx:0,vz:0,steer:0,brakeHold:0,vf:0});Bn.y=Bn.v=0;
   for(let k=0;k<3;k++)spawnOrder();setEnv(G.night);updTray(true);
   $('#menu').hidden=true;$('#end').hidden=true;$('#pause').hidden=true;$('#hud').hidden=false;$('#toasts').innerHTML='';
@@ -992,8 +999,8 @@ function toggleQual(){QUAL=QUAL==='alto'?'leve':'alto';applyQual();if(G&&G.runni
 /* ---------- HUD ---------- */
 const cellsEl=$('#cells');cellsEl.innerHTML=Array.from({length:40},()=>'<i></i>').join('');const cellEls=[...cellsEl.children];
 let lastTray='';
-function updTray(force){const dz=Math.floor(G.eggs/12),ok=Math.floor(dz/VS.cap*40),br=Math.min(40-ok,Math.ceil(G.brokenLoad/12/VS.cap*40));const key=ok+'|'+br+'|'+G.brokenTotal;if(!force&&key===lastTray)return;lastTray=key;
-  cellEls.forEach((c,i)=>{c.className=i<ok?'ok':i<ok+br?'br':'';});$('#dz').textContent=`${dz} dz · ${G.eggs} ovos`;$('#trayTxt').textContent=`Quebrados hoje: ${G.brokenTotal}`;}
+function updTray(force){const dz=Math.floor(G.eggs/12),ok=Math.floor(dz/VS.cap*40),br=Math.min(40-ok,Math.ceil(G.brokenLoad/12/VS.cap*40));const key=ok+'|'+br+'|'+G.brokenTotal+'|'+Math.round(SV.feed);if(!force&&key===lastTray)return;lastTray=key;
+  cellEls.forEach((c,i)=>{c.className=i<ok?'ok':i<ok+br?'br':'';});$('#dz').textContent=`${dz} dz · ${G.eggs} ovos`;$('#trayTxt').textContent=`Quebrados hoje: ${G.brokenTotal} · Ração ${Math.round(SV.feed)} kg`;}
 function shakeTray(){const t=$('#tray');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');}
 function toast(msg,kind){const el=document.createElement('div');el.className='toast '+(kind||'');el.textContent=msg;const box=$('#toasts');box.appendChild(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),2300);}
 function hint(key,msg,cd){const now=performance.now();if(hints[key]&&now-hints[key]<cd*1000)return;hints[key]=now;toast(msg,'info');}
@@ -1079,6 +1086,7 @@ function renderGarage(msg){VS=vehSpec();const dots=n=>`<span class="dots">${[0,1
   <div class="gsec"><h3>Veículo</h3><div class="vehs">${vcard('parati')}${vcard('niva')}${vcard('kombi')}</div></div>
   <div class="gsec"><h3>Pintura ${SV.veh==='niva'?'do':'da'} ${VS.name} · ${fmtR(PAINT)}</h3><div class="sw">${COLORS.map(([c,n])=>`<button data-a="paint" data-c="${c}" class="${SV.col[SV.veh]===c?'sel':''}" style="background:#${c.toString(16).padStart(6,'0')}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>
   <div class="gsec"><h3>Melhorias</h3>${UPS.map(u=>{const l=SV[u.k];return `<div class="up"><div><b>${u.name}</b>${dots(l)}<small>${u.info()}${u.k==='cap'?' · vale para todos os veículos':''}</small></div>${l<3?`<button class="gbtn" data-a="up" data-k="${u.k}" ${SV.cash<u.prices[l]?'disabled':''}>${fmtR(u.prices[l])}</button>`:'<button class="gbtn alt" disabled>Máximo</button>'}</div>`;}).join('')}</div>
+  <div class="gsec"><h3>Ração das galinhas</h3><div class="up"><div><b>${Math.round(SV.feed)} kg no silo</b><small>Cada 300 ovos entregues gastam 100 kg. Sem ração, as galinhas não botam e não dá para carregar. ${SV.feed>0?`Dá para mais ${Math.floor(SV.feed*3/12)} dz.`:'O silo está vazio!'}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="gbtn" data-a="feed" data-q="100" ${SV.cash<FEED_PRICE?'disabled':''}>100 kg · ${fmtR(FEED_PRICE)}</button><button class="gbtn alt" data-a="feed" data-q="500" ${SV.cash<FEED_PRICE*4.6?'disabled':''}>500 kg · ${fmtR(FEED_PRICE*4.6)}</button></div></div></div>
   <div class="gsec"><h3>Motor da Parati</h3>${(()=>{const m=SV.motor,cur=MOTOR[m],nx=MOTOR[m+1],top=k=>Math.round(VEH.parati.maxV*MOTOR[k].spd*3.6);return `<div class="up"><div><b>${cur.name}</b><span class="dots">${[1,2].map(i=>`<i class="${i<=m?'on':''}"></i>`).join('')}</span><small>Velocidade máxima ${top(m)} km/h${nx?` → ${top(m+1)} km/h com o ${nx.name} (+${m?15:10}%)`:', no máximo'}${SV.veh!=='parati'?' · vale só para a Parati':''}</small></div>${nx?`<button class="gbtn" data-a="motor" ${SV.cash<nx.price?'disabled':''}>${nx.name} · ${fmtR(nx.price)}</button>`:'<button class="gbtn alt" disabled>Máximo</button>'}</div>`;})()}</div>
   <div class="gsec"><h3>Noite dos Zumbis</h3>${LVL>=ZLVL?ZUPS.map(u=>{const l=SV[u.k];return `<div class="up"><div><b>${u.name}</b>${dots(l)}<small>${u.info()}</small></div>${l<3?`<button class="gbtn" data-a="zup" data-k="${u.k}" ${SV.cash<u.prices[l]?'disabled':''}>${u.k==='nitro'&&l===0?'Comprar ':''}${fmtR(u.prices[l])}</button>`:'<button class="gbtn alt" disabled>Máximo</button>'}</div>`;}).join(''):`<small style="display:block">Libera no nível ${ZLVL}: canhão de ovos no teto e nitro.</small>`}</div>
   <div class="gsec"><h3>Progresso salvo neste aparelho</h3><div class="prog"><button class="gbtn alt" data-a="copy">Copiar código</button><button class="gbtn alt" data-a="paste">Colar código</button><button class="gbtn alt" data-a="reset">${resetArm?'Toque de novo para zerar':'Zerar progresso'}</button></div><div id="codeBox"></div></div>
@@ -1092,6 +1100,7 @@ $('#gBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='use'){selectVeh(b.dataset.v);saveNow();msg=`${VS.name} pronta para o próximo turno.`;}
   if(a==='buy'){const v=VEH[b.dataset.v];if(SV.cash>=v.price&&LVL>=v.lvl){SV.cash-=v.price;SV.owned[v.id]=true;selectVeh(v.id);saveNow();msg=v.id==='niva'?'Niva comprado! Ele já está na garagem.':`${v.name} comprada! Ela já está na garagem.`;}}
   if(a==='paint'){const c=+b.dataset.c;if(SV.col[SV.veh]===c)return;if(SV.cash<PAINT){msg='Caixa insuficiente para a pintura.';}else{SV.cash-=PAINT;SV.col[SV.veh]=c;P.paint.color.set(c);saveNow();msg='Pintura nova!';}}
+  if(a==='feed'){const q=+b.dataset.q,pr=q===500?FEED_PRICE*4.6:FEED_PRICE;if(SV.cash>=pr){SV.cash-=pr;SV.feed+=q;saveNow();msg=`${q} kg de ração no silo.`;}}
   if(a==='motor'){const nx=MOTOR[SV.motor+1];if(nx&&SV.cash>=nx.price){SV.cash-=nx.price;SV.motor++;VS=vehSpec();saveNow();msg=`Motor ${nx.name} instalado na Parati!`;updMotorLook();}}
   if(a==='zup'){const u=ZUPS.find(x=>x.k===b.dataset.k),l=SV[u.k];if(l<3&&SV.cash>=u.prices[l]){SV.cash-=u.prices[l];SV[u.k]++;saveNow();document.documentElement.classList.toggle('hasnitro',SV.nitro>0);msg=u.k==='nitro'&&l===0?'Nitro instalado!':`${u.name} melhorado.`;}}
   if(a==='up'){const u=UPS.find(x=>x.k===b.dataset.k),l=SV[u.k];if(l<3&&SV.cash>=u.prices[l]){SV.cash-=u.prices[l];SV[u.k]++;VS=vehSpec();saveNow();msg=`${u.name} melhorada.`;}}
@@ -1103,7 +1112,7 @@ $('#gBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   renderGarage(msg);});
 $('#bGar').onclick=()=>openGarage('menu');
 const IS_ADM=false;if(IS_ADM)$('#bAdm').hidden=false;
-function renderAdm(msg){$('#admBody').innerHTML=`<p class="lead" style="text-align:left;margin-bottom:12px">Atalhos de teste. Este botão só aparece no claude.ai, nunca no site do Netlify. Nível ${LVL} · ${fmtR(SV.cash)}</p><div class="prog"><button class="gbtn" data-a="zplay">Jogar Noite dos Zumbis agora</button><button class="gbtn alt" data-a="cash">+ R$ 5.000</button><button class="gbtn alt" data-a="xp">+ 1 nível</button><button class="gbtn alt" data-a="lv8">Ir para nível 8</button><button class="gbtn alt" data-a="lv15">Ir para nível 15</button><button class="gbtn alt" data-a="maxup">Melhorias no máximo</button><button class="gbtn alt" data-a="fuel">Encher tanque</button></div><p style="font-weight:600;min-height:20px;margin:10px 0 0">${msg||''}</p><button class="gbtn" style="width:100%;margin-top:10px" data-a="close">Voltar</button>`;}
+function renderAdm(msg){$('#admBody').innerHTML=`<p class="lead" style="text-align:left;margin-bottom:12px">Atalhos de teste. Este botão só aparece no claude.ai, nunca no site do Netlify. Nível ${LVL} · ${fmtR(SV.cash)}</p><div class="prog"><button class="gbtn" data-a="zplay">Jogar Noite dos Zumbis agora</button><button class="gbtn alt" data-a="cash">+ R$ 5.000</button><button class="gbtn alt" data-a="xp">+ 1 nível</button><button class="gbtn alt" data-a="lv8">Ir para nível 8</button><button class="gbtn alt" data-a="lv15">Ir para nível 15</button><button class="gbtn alt" data-a="maxup">Melhorias no máximo</button><button class="gbtn alt" data-a="fuel">Encher tanque</button><button class="gbtn alt" data-a="feedadm">+500 kg de ração</button></div><p style="font-weight:600;min-height:20px;margin:10px 0 0">${msg||''}</p><button class="gbtn" style="width:100%;margin-top:10px" data-a="close">Voltar</button>`;}
 $('#bAdm').onclick=()=>{if(!IS_ADM)return;$('#menu').hidden=true;$('#adm').hidden=false;renderAdm();};
 $('#admBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;let m='';
   if(a==='close'){$('#adm').hidden=true;$('#menu').hidden=false;showBest();return;}
@@ -1114,6 +1123,7 @@ $('#admBody').addEventListener('click',e=>{const b=e.target.closest('button');if
   if(a==='lv15'){SV.xp=Math.max(SV.xp,xpFor(15));m='Nível 15 ou mais.';}
   if(a==='maxup'){SV.cap=SV.susp=SV.tank=SV.cannon=SV.nitro=3;SV.motor=2;m='Todas as melhorias no máximo.';}
   if(a==='fuel'){SV.fuel=null;m='Tanque cheio no próximo turno.';}
+  if(a==='feedadm'){SV.feed+=500;m='+500 kg de ração no silo.';}
   LVL=levelOf(SV.xp);applyUnlocks();VS=vehSpec();updMotorLook();document.documentElement.classList.toggle('hasnitro',SV.nitro>0);saveNow();renderAdm(m);});$('#toGar').onclick=()=>openGarage('end');
 
 /* ---------- physics ---------- */
@@ -1192,12 +1202,13 @@ function game(dt,I){
     if(along<1.3&&across<5.2&&spd>1){l.cd=1.2;Bn.v+=Math.min(3,spd*.2);if(!breakEggs(Math.max(0,spd-4)*.007,'Lombada!')&&spd>4)toast('Lombada!','info');}}
   hitCd-=dt;if(I.hit>1.5&&hitCd<=0){hitCd=.5;shake=Math.max(shake,Math.min(.6,I.hit*.05));Bn.v+=.8;if(!breakEggs(Math.max(0,I.hit-1.5)*.012,'Batida!'))toast('Batida!','bad');}
   // load at granja
-  if(Math.hypot(C.x-GRANJA.x,C.z-GRANJA.z)<4.6&&spd<2.5&&G.eggs<VS.cap*12){G.loadT+=dt;if(G.loadT>1.4){G.eggs=VS.cap*12;G.loadedDz=VS.cap;G.brokenLoad=0;G.loadT=0;breakAcc=0;updTray(true);toast(`${VS.name} carregada: ${VS.cap} dz`,'good');}}else G.loadT=0;
+  if(Math.hypot(C.x-GRANJA.x,C.z-GRANJA.z)<4.6&&spd<2.5&&G.eggs<VS.cap*12){G.loadT+=dt;if(G.loadT>1.4&&SV.feed<=0){if(SV.cash>=FEED_PRICE){SV.feed+=100;addMoney(-FEED_PRICE);G.feedSpent+=FEED_PRICE;saveNow();toast(`Ração acabou: comprou 100 kg (−${fmtR(FEED_PRICE)})`,'info');}else{G.loadT=0;hint('nofeed','Sem ração e sem caixa! As galinhas não botaram. Faça entregas para juntar dinheiro.',8);}}
+  if(G.loadT>1.4){G.eggs=VS.cap*12;G.loadedDz=VS.cap;G.brokenLoad=0;G.loadT=0;breakAcc=0;updTray(true);toast(`${VS.name} carregada: ${VS.cap} dz`,'good');}}else G.loadT=0;
   // deliver
   let inZone=false;
   VAR.forEach((v,i)=>{if(Math.hypot(C.x-v.zx,C.z-v.zz)>4.6)return;const o=G.orders.find(q=>q.v===i);if(!o)return;inZone=true;if(spd>2.5)return;
     const have=Math.floor(G.eggs/12);if(have<1){if(!G.noEggMsg){G.noEggMsg=true;toast('Sem dúzia inteira: volte à granja','bad');}return;}
-    G.delT+=dt;if(G.delT<.8)return;G.delT=0;const d=Math.min(o.dz,have);const late=G.t>o.deadline;const cp=CITIES[v.city].price;let pay=d*(late?Math.round(cp*.73):cp);o.dz-=d;G.eggs-=d*12;G.deliveredDz+=d;gainXp(d*(late?1:2));
+    G.delT+=dt;if(G.delT<.8)return;G.delT=0;const d=Math.min(o.dz,have);const late=G.t>o.deadline;const cp=CITIES[v.city].price;let pay=d*(late?Math.round(cp*.73):cp);o.dz-=d;G.eggs-=d*12;G.deliveredDz+=d;{const used=d*12/3;G.feedUsed+=Math.min(SV.feed,used);SV.feed=Math.max(0,SV.feed-used);if(SV.feed<=0)toast('A ração das galinhas acabou! Compre mais na garagem ou ao carregar na granja.','bad');else if(SV.feed<60)hint('lowfeed',`Ração acabando: ${Math.round(SV.feed)} kg`,30);}gainXp(d*(late?1:2));
     if(o.dz<=0){G.orders.splice(G.orders.indexOf(o),1);if(!late){pay+=BONUS;G.onTime++;gainXp(10);}else G.late++;}
     addMoney(pay);SV.fuel=G.fuel;saveNow();updTray(true);toast(`${d} dz no ${v.name} · +${fmtR(pay)}${o.dz>0?` (faltam ${o.dz} dz)`:''}`,'good');});
   if(!inZone){G.delT=0;G.noEggMsg=false;}
@@ -1220,7 +1231,7 @@ function endDay(){if(!G||!G.running)return;G.running=false;flushCont();$('#hud')
   const ovos=G.deliveredDz*12,inteiro=ovos+G.brokenTotal?ovos/(ovos+G.brokenTotal):0;const stars=wasZ?(G.wavesDone>=3)+(G.wavesDone>=6)+(!G.lost):(G.money>=300)+(G.money>=650)+(inteiro>=.9&&G.deliveredDz>0);$('#endBand').textContent=wasZ?(G.lost?'A LATARIA NÃO AGUENTOU':'AMANHECEU · 05:30'):'FIM DO TURNO · 12:00';
   $('#stars').innerHTML=[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('');
   $('#verdict').textContent=wasZ?['Os zumbis levaram a melhor desta vez.','Sobreviveu no sufoco!','Belo serviço com o canhão de ovos!','Noite perfeita: Araraquara agradece!'][stars]:['Dia difícil na estrada. Amanhã tem mais.','Deu pra pagar a ração das galinhas.','Bom turno! Os varejões gostaram.','Turno perfeito: ovo inteiro e dinheiro no bolso!'][stars];
-  const rows=[...(wasZ?[['Ondas vencidas',`${G.wavesDone}`],['Zumbis derrubados',`${G.kills}`],['Ovos atirados',`${G.shots}`],['Lataria',`${Math.round(G.hp)}%`]]:[]),['Faturamento',fmtR(G.money)],['Dúzias entregues',`${G.deliveredDz} dz`],['Pedidos no prazo',`${G.onTime}`],['Pedidos atrasados',`${G.late}`],['Multas e guincho',fmtR(G.fines)],['Gasolina',fmtR(G.fuelSpent)],['Experiência',`${G.xpGain>=0?'+':''}${Math.round(G.xpGain)} XP · nível ${LVL}`],['Caixa da granja',fmtR(SV.cash)],['Ovos quebrados',`${G.brokenTotal}`],['Aproveitamento',`${Math.round(inteiro*100)}%`]];
+  const rows=[...(wasZ?[['Ondas vencidas',`${G.wavesDone}`],['Zumbis derrubados',`${G.kills}`],['Ovos atirados',`${G.shots}`],['Lataria',`${Math.round(G.hp)}%`]]:[]),['Faturamento',fmtR(G.money)],['Dúzias entregues',`${G.deliveredDz} dz`],['Pedidos no prazo',`${G.onTime}`],['Pedidos atrasados',`${G.late}`],['Multas e guincho',fmtR(G.fines)],['Gasolina',fmtR(G.fuelSpent)],['Ração usada',`${Math.round(G.feedUsed)} kg${G.feedSpent?` · comprou ${fmtR(G.feedSpent)}`:''}`],['Ração no estoque',`${Math.round(SV.feed)} kg`],['Experiência',`${G.xpGain>=0?'+':''}${Math.round(G.xpGain)} XP · nível ${LVL}`],['Caixa da granja',fmtR(SV.cash)],['Ovos quebrados',`${G.brokenTotal}`],['Aproveitamento',`${Math.round(inteiro*100)}%`]];
   $('#sum').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   try{const b=JSON.parse(localStorage.getItem('ninho_best')||'null');if(!b||G.money>b.money)localStorage.setItem('ninho_best',JSON.stringify({money:G.money,dz:G.deliveredDz}));}catch(e){}
   resetZombieMode();$('#end').hidden=false;}

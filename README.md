@@ -40,6 +40,7 @@ sem quebrar a carga em buracos, lombadas, paralelepípedo e curvas fechadas.
 - **Mapa único com progressão:** Araraquara desde o início; a estrada para **Américo Brasiliense** abre no nível 5 e para **São Carlos** no nível 10.
 - **Garagem:** pintura, capacidade, suspensão reforçada, tanque de gasolina, motor **AP 1.8** e **AP 1.8 Turbo**, nitro, o jipinho **Niva** 4x4 com quebra-mato (nível 10) e a **Kombi** (nível 15).
 - **Gasolina e postos:** consumo por distância e carga, postos em cada cidade e guincho em caso de pane seca.
+- **Ração das galinhas:** cada 300 ovos entregues gastam 100 kg; sem ração não há carga na granja (compra automática de 100 kg se houver caixa, ou na garagem).
 - **Cidade viva:** semáforos, radar, placas, carros andando, pedestres, estacionamentos a 45° nas laterais, o mercado **Atacadinho** (também recebe entregas) e uma indústria de suco de laranja.
 - **Noite com chuva:** faróis, relâmpagos com trovão e zumbis atravessando a rua.
 - **Noite dos Zumbis (nível 8):** ondas de zumbis em Araraquara e um canhão de ovos no teto da Parati, com mira pelo mouse.
