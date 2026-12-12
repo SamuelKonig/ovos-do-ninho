@@ -1063,7 +1063,7 @@ $('#resume').onclick=()=>setPause(false);$('#quit').onclick=()=>{setPause(false)
 $('#bDay').onclick=()=>newGame('day');$('#bNight').onclick=()=>newGame('night');$('#bZom').onclick=()=>{if(LVL>=ZLVL)newGame('zumbi');};
 $('#again').onclick=()=>newGame(G?G.mode:'day');
 $('#toMenu').onclick=()=>{resetZombieMode();$('#end').hidden=true;$('#menu').hidden=false;$('#hud').hidden=true;G.running=false;setEnv(false);showBest();};
-function showBest(){const bz=$('#bZom');bz.disabled=LVL<ZLVL;bz.textContent=LVL<ZLVL?`Noite dos Zumbis · libera no nível ${ZLVL}`:'Noite dos Zumbis';$('#prog').textContent=`Nível ${LVL} · Caixa ${fmtR(SV.cash)} · ${VEH[SV.veh].name}`;let b=null;try{b=JSON.parse(localStorage.getItem('ninho_best')||'null');}catch(e){}$('#best').textContent=b?`Seu melhor turno: ${fmtR(b.money)} · ${b.dz} dz entregues`:'';}
+function showBest(){const bz=$('#bZom');bz.disabled=LVL<ZLVL;bz.textContent=LVL<ZLVL?`Noite dos Zumbis · libera no nível ${ZLVL}`:'Noite dos Zumbis';$('#prog').textContent=`Nível ${LVL} · Caixa ${fmtR(SV.cash)} · Ração ${Math.round(SV.feed)} kg${SV.feed<60?' ⚠':''} · ${VEH[SV.veh].name}`;let b=null;try{b=JSON.parse(localStorage.getItem('ninho_best')||'null');}catch(e){}$('#best').textContent=b?`Seu melhor turno: ${fmtR(b.money)} · ${b.dz} dz entregues`:'';}
 
 /* ---------- progress & garage ---------- */
 function gainXp(v){const before=LVL;SV.xp=Math.max(0,SV.xp+v);if(G)G.xpGain+=v;LVL=levelOf(SV.xp);if(LVL>before)onLevelUp(before,LVL);}
