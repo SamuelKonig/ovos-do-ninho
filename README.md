@@ -12,6 +12,8 @@ sem quebrar a carga em buracos, lombadas, paralelepípedo e curvas fechadas.
 |---|---|
 | ![Cidade de dia](docs/cidade-dia.jpg) | ![Noite dos zumbis](docs/noite-zumbis.jpg) |
 
+![Carros](docs/carros.jpg)
+
 ## Stack
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
