@@ -374,7 +374,7 @@ const KEEP=[[163,178,-202,120],[-101,-84,-202,120],[-82,162,123,134],[-52,32,-28
 for(let x=-286;x<-96;x+=7)for(let z=-150;z<=150;z+=7.5){const tx=x+R(-.6,.6),tz=z+R(-.6,.6);if(roadInfo(tx,tz)[0]<9||kept(tx,tz))continue;if(tx<-282&&Math.abs(tz)<62)continue;addTree(tx,tz,R(1.05,1.35),true,true);}
 function addEuca(x,z){put(trunks,x,0,z,.75,6.5,.75);put(crowns,x,8.2,z,1.2,2.6,1.2,[0x4f7a3a,0x5a8744,0x46703a][Math.floor(rnd()*3)],rnd()*3);const key=Math.floor(x/8)+','+Math.floor(z/8);if(!treeGrid.has(key))treeGrid.set(key,[]);treeGrid.get(key).push({x,z,r:.35});}
 for(let x=-110;x<170;x+=8)for(let z=185;z<425;z+=8){if(rnd()<.45)continue;const tx=x+R(-1.5,1.5),tz=z+R(-1.5,1.5);if(hwyDist(tx,tz)<11)continue;addEuca(tx,tz);}
-for(const c of CITIES.slice(1))for(let k=0;k<70;k++){const a=rnd()*6.28,rr=R(12,40);const cx=(c.x0+c.x1)/2,cz=(c.z0+c.z1)/2,hx=(c.x1-c.x0)/2+rr,hz=(c.z1-c.z0)/2+rr;const x=cx+Math.cos(a)*hx,z=cz+Math.sin(a)*hz;if(hwyDist(x,z)<10)continue;addTree(x,z,R(1.2,1.8),false,true);}
+for(const c of CITIES.slice(1))for(let k=0;k<70;k++){const a=rnd()*6.28,rr=R(12,40);const cx=(c.x0+c.x1)/2,cz=(c.z0+c.z1)/2,hx=(c.x1-c.x0)/2+rr,hz=(c.z1-c.z0)/2+rr;const x=cx+Math.cos(a)*hx,z=cz+Math.sin(a)*hz;if(hwyDist(x,z)<10||inRect(x,z,c.x0-7,c.x1+7,c.z0-7,c.z1+7))continue;addTree(x,z,R(1.2,1.8),false,true);}
 // trees beyond city & yard edges
 for(let k=0;k<50;k++){const x=R(170,198),z=R(-170,170);if(hwyDist(x,z)<10||kept(x,z))continue;addTree(x,z,R(1.2,1.8),false,true);}
 for(let k=0;k<60;k++){const x=R(-90,170),z=rnd()<.5?R(-300,-212):R(135,175);if(hwyDist(x,z)<10||kept(x,z))continue;addTree(x,z,R(1.2,1.8),false,true);}
@@ -698,10 +698,35 @@ const skinC=[0xf1c9a5,0xd9a27e,0xa86b45,0x7a4a2c,0xe8b894],shirtC=[0xd8382b,0x2a
 const mc2={};const MC=c=>mc2[c]||(mc2[c]=lam(c));
 const legG=new THREE.BoxGeometry(.14,.78,.16);legG.translate(0,-.39,0);const torsoG=new THREE.BoxGeometry(.42,.62,.24),pheadG=new THREE.SphereGeometry(.14,8,6),umbTopG=new THREE.ConeGeometry(.62,.3,8),umbStG=new THREE.CylinderGeometry(.015,.015,.75,4);
 const peds=[];
-function person(x,z,h){const g=new THREE.Group();g.position.set(x,.18,z);g.rotation.y=h;const pm=MC(pantsC[Math.floor(rnd()*pantsC.length)]);
-  const l1=new THREE.Mesh(legG,pm);l1.position.set(.1,.8,0);const l2=new THREE.Mesh(legG,pm);l2.position.set(-.1,.8,0);const b=new THREE.Mesh(torsoG,MC(shirtC[Math.floor(rnd()*shirtC.length)]));b.position.y=1.12;b.castShadow=true;const hd=new THREE.Mesh(pheadG,MC(skinC[Math.floor(rnd()*skinC.length)]));hd.position.y=1.58;
-  const um=new THREE.Group();const top=new THREE.Mesh(umbTopG,MC(umbC[Math.floor(rnd()*umbC.length)]));top.position.y=2.12;const st=new THREE.Mesh(umbStG,MC(0x222222));st.position.y=1.78;um.add(top,st);um.visible=false;
-  g.add(l1,l2,b,hd,um);scene.add(g);const p={g,l1,l2,um,umb:rnd()<.65,ph:rnd()*6};peds.push(p);return p;}
+const hairC=[0x1a1410,0x2b1d14,0x4a3020,0x7a5a3a,0xc9a46a,0x9a9a9a,0x111111],shoeC=[0x1b1b1b,0x3a2a1e,0xeeeeee,0x5a3a26,0x2a3f8f];
+const pedMat=lam(0xffffff,{vertexColors:true});
+function mergeVC(list){let n=0;const gs=list.map(([g0,m,c])=>{const g=g0.index?g0.toNonIndexed():g0.clone();if(m)g.applyMatrix4(m);n+=g.attributes.position.count;return[g,new THREE.Color(c)];});
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),Cc=new Float32Array(n*3);let o=0;
+  for(const[g,c]of gs){const k=g.attributes.position.count;P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);for(let i=0;i<k;i++){Cc[(o+i)*3]=c.r;Cc[(o+i)*3+1]=c.g;Cc[(o+i)*3+2]=c.b;}o+=k;g.dispose();}
+  const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(P,3));r.setAttribute('normal',new THREE.BufferAttribute(N,3));r.setAttribute('color',new THREE.BufferAttribute(Cc,3));return r;}
+const PG={leg:new THREE.CylinderGeometry(.078,.062,.78,7),thigh:new THREE.CylinderGeometry(.082,.075,.34,7),shoe:new THREE.BoxGeometry(.12,.08,.25),
+  torso:new THREE.CylinderGeometry(.2,.16,.56,9),hip:new THREE.CylinderGeometry(.165,.17,.16,9),neck:new THREE.CylinderGeometry(.055,.06,.1,6),head:new THREE.SphereGeometry(.13,10,8),
+  hairCap:new THREE.SphereGeometry(.138,10,6,0,Math.PI*2,0,Math.PI*.5),hairLong:new THREE.BoxGeometry(.26,.34,.08),brim:new THREE.BoxGeometry(.2,.025,.14),eye:new THREE.BoxGeometry(.03,.025,.02),
+  upper:new THREE.CylinderGeometry(.058,.052,.3,6),fore:new THREE.CylinderGeometry(.05,.044,.3,6),hand:new THREE.SphereGeometry(.05,6,5),skirt:new THREE.CylinderGeometry(.17,.27,.46,9),
+  sleeve:new THREE.CylinderGeometry(.065,.06,.16,6),bag:new THREE.BoxGeometry(.2,.24,.08)};
+function person(x,z,h){const g=new THREE.Group();g.position.set(x,.18,z);g.rotation.y=h;
+  const pick=a=>a[Math.floor(rnd()*a.length)],skin=pick(skinC),shirt=pick(shirtC),pants=pick(pantsC),hair=pick(hairC),shoe=pick(shoeC);
+  const fem=rnd()<.5,skirt=fem&&rnd()<.4,shorts=!skirt&&rnd()<.25,longH=fem?rnd()<.75:rnd()<.06,cap=!fem&&rnd()<.3,bald=!fem&&!cap&&rnd()<.12,shortSl=rnd()<.6,bag=rnd()<.25,sc=R(.9,1.06)*(fem?.96:1);
+  g.scale.setScalar(sc);
+  const B=[[PG.hip,MX(0,.86,0),skirt?skin:pants],[PG.torso,MX(0,1.18,0),shirt],[PG.neck,MX(0,1.5,0),skin],[PG.head,MX(0,1.64,.01),skin]];
+  B[1][1].multiply(new THREE.Matrix4().makeScale(1,1,.62));
+  if(skirt)B.push([PG.skirt,MX(0,.72,0),pants]);
+  if(!bald)B.push([PG.hairCap,MX(0,1.665,-.012),hair]);
+  if(longH)B.push([PG.hairLong,MX(0,1.5,-.09),hair]);
+  if(cap){B.push([PG.hairCap,MX(0,1.665,0),shirt===0x222222?0xc0392b:0x222222]);B.push([PG.brim,MX(0,1.71,.15),shirt===0x222222?0xc0392b:0x222222]);}
+  for(const ex of[.045,-.045])B.push([PG.eye,MX(ex,1.625,.137),0x1a1a1a]);
+  const body=new THREE.Mesh(mergeVC(B),pedMat);body.castShadow=true;
+  const mkLeg=side=>{const L=[[PG.leg,MX(0,-.39,0),shorts||skirt?skin:pants],[PG.shoe,MX(0,-.8,.04),shoe]];if(shorts)L.push([PG.thigh,MX(0,-.16,0),pants]);const m=new THREE.Mesh(mergeVC(L),pedMat);m.position.set(side*.09,.82,0);m.castShadow=true;return m;};
+  const mkArm=side=>{const A=[[PG.upper,MX(0,-.15,0),shortSl?skin:shirt],[PG.fore,MX(0,-.43,.0),skin],[PG.hand,MX(0,-.6,0),skin],[PG.sleeve,MX(0,-.07,0),shirt]];if(bag&&side<0)A.push([PG.bag,MX(-.02,-.74,0),pick([0xd8382b,0x6b5a44,0xf4efe2,0x2a64b8])]);
+    const m=new THREE.Mesh(mergeVC(A),pedMat);m.position.set(side*.245,1.42,0);m.rotation.z=side*.06;return m;};
+  const l1=mkLeg(1),l2=mkLeg(-1),a1=mkArm(1),a2=mkArm(-1);
+  const um=new THREE.Group();const top=new THREE.Mesh(umbTopG,MC(umbC[Math.floor(rnd()*umbC.length)]));top.position.y=2.12;const st=new THREE.Mesh(umbStG,MC(0x222222));st.position.y=1.78;um.add(top,st);um.position.x=.22;um.visible=false;
+  g.add(l1,l2,body,a1,a2,um);scene.add(g);const p={g,l1,l2,a1,a2,um,umb:rnd()<.65,ph:rnd()*6};peds.push(p);return p;}
 const PA=14.65;
 const PR=CRN-.6,PS=2*(PA-PR),PC=Math.PI/2*PR,PSEG=PS+PC,PTOT=4*PSEG;
 function pedPos(p){const u=((p.p%PTOT)+PTOT)%PTOT,side=Math.floor(u/PSEG),w=u%PSEG;let lx,lz,h;
@@ -710,7 +735,7 @@ function pedPos(p){const u=((p.p%PTOT)+PTOT)%PTOT,side=Math.floor(u/PSEG),w=u%PS
   if(p.dir<0)h+=Math.PI;p.g.position.x=x;p.g.position.z=z;p.g.rotation.y=h;}
 for(const cy of CITIES)for(let k=0;k<cy.peds;k++){const bx=cy.BX[Math.floor(rnd()*cy.BX.length)],bz=cy.BZ[Math.floor(rnd()*cy.BZ.length)];const p=person(0,0,0);Object.assign(p,{walk:true,bx,bz,p:rnd()*114,dir:rnd()<.5?1:-1,sp:R(.9,1.5)});pedPos(p);}
 VAR.forEach(v=>{for(let k=0;k<2;k++){const tx=Math.abs(v.s[1]),tz=Math.abs(v.s[0]),o=R(-8,8);person(v.bx+v.s[0]*14.4+tx*o,v.bz+v.s[1]*14.4+tz*o,Math.atan2(-v.s[0],-v.s[1])+R(-.6,.6));}});
-function updPeds(dt){for(const p of peds){if(!p.walk)continue;p.p+=p.sp*p.dir*dt;pedPos(p);p.ph+=p.sp*dt*5.5;const a=Math.sin(p.ph)*.5;p.l1.rotation.x=a;p.l2.rotation.x=-a;}}
+function updPeds(dt){for(const p of peds){if(!p.walk)continue;p.p+=p.sp*p.dir*dt;pedPos(p);p.ph+=p.sp*dt*5.5;const a=Math.sin(p.ph)*.5;p.l1.rotation.x=a;p.l2.rotation.x=-a;p.a2.rotation.x=a*.8;p.a1.rotation.x=p.um.visible?-1.1:-a*.8;}}
 /* night extras: harmless running zombies and lightning */
 /* zombies: jointed low-poly bodies with torn clothes, a limp, groans and screams */
 function mottle(base,spots,n){return ctex(64,64,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=spots[i%spots.length];g.globalAlpha=.25+Math.random()*.4;g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,2+Math.random()*7,2+Math.random()*5,Math.random()*3,0,7);g.fill();}g.globalAlpha=1;});}
