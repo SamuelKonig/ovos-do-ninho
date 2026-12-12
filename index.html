@@ -123,7 +123,7 @@ kbd{font:700 15px Rubik,sans-serif;background:#eef7e8;border:1px solid #8fb57e;b
   #mini{width:112px;height:112px}#orders{top:142px;width:150px}
   #money b{font-size:19px}
 }
-@media (max-width:760px) and (pointer:coarse){#goal{top:150px;left:12px;right:auto;width:calc(100vw - 200px);min-width:0}#tray{top:auto;bottom:108px;left:12px;width:150px}#cells{gap:3px}#orders{width:150px}}
+@media (max-width:760px) and (pointer:coarse){#goal{top:150px;left:12px;right:auto;width:calc(100vw - 200px);min-width:0}#tray{top:auto;bottom:118px;left:12px;width:150px}#cells{gap:3px}#orders{width:150px}}
 /* compact phone HUD */
 @media (pointer:coarse),(max-width:600px),(max-height:520px){
   .card{padding:5px 9px;border-radius:10px}
@@ -132,7 +132,7 @@ kbd{font:700 15px Rubik,sans-serif;background:#eef7e8;border:1px solid #8fb57e;b
   #arrow{width:24px;height:24px}#goalTxt{font-size:12.5px}#goalDist{font-size:11px}
   #miniWrap{top:8px;right:8px;padding:4px}#mini{width:96px;height:96px}
   #orders{top:116px;right:8px;width:116px;padding:5px 8px}#orders h4{font-size:11px;margin-bottom:2px}#orders li{font-size:11px;padding:2px 0 5px}#orders li.late b::after{content:""}
-  #tray{top:auto;bottom:102px;left:8px;width:118px;padding:5px 7px}#tray h4{font-size:11px;margin-bottom:4px;white-space:nowrap}#tray h4 span:first-child{display:none}#cells{grid-template-columns:repeat(10,1fr);gap:2px}#cells i{border-width:1px}#tray p{font-size:10.5px;margin-top:3px}
+  #tray{top:auto;bottom:114px;left:8px;width:118px;padding:5px 7px}#tray h4{font-size:11px;margin-bottom:4px;white-space:nowrap}#tray h4 span:first-child{display:none}#cells{grid-template-columns:repeat(10,1fr);gap:2px}#cells i{border-width:1px}#tray p{font-size:10.5px;margin-top:3px}
   #speed{left:50%;right:auto;transform:translateX(-50%);bottom:10px;min-width:72px;text-align:center}#speed b{font-size:22px}#speed span{font-size:10px}
   #toasts{top:auto;bottom:150px}.toast{font-size:12px;padding:5px 11px}
   .tb{width:60px;height:60px;bottom:12px;font-size:12px}#tL{left:8px}#tR{left:94px}#tL,#tR{width:78px;height:78px;font-size:22px}#speed{bottom:104px}#tG{right:8px;bottom:80px;width:68px;height:68px}#tB{right:8px}
@@ -141,14 +141,14 @@ kbd{font:700 15px Rubik,sans-serif;background:#eef7e8;border:1px solid #8fb57e;b
 @media (pointer:coarse),(max-width:600px),(max-height:520px){
   .nf #tB{bottom:72px}.nf #tG{bottom:140px}.nf #tH{bottom:78px}.nf #tF{bottom:152px}
   .zmode #tS,.hasnitro #tN{display:block}
-  #tS{right:80px;bottom:84px;width:62px;height:62px;background:rgba(150,40,30,.85)}#tN{right:8px;bottom:156px;width:52px;height:52px;font-size:11px;background:rgba(30,110,170,.85)}
-  .zmode #tF{bottom:154px;right:84px}.nf #tS{bottom:142px}.nf #tN{bottom:214px}.nf.zmode #tF{bottom:212px}
+  #tS{right:80px;bottom:84px;width:62px;height:62px;background:rgba(150,40,30,.85)}#tN{right:auto;left:182px;bottom:22px;width:52px;height:52px;font-size:11px;background:rgba(30,110,170,.85)}
+  .zmode #tF{bottom:154px;right:84px}.nf #tS{bottom:142px}.nf.zmode #tF{bottom:212px}
   #zhud{top:128px;left:8px;min-width:118px;padding:5px 8px}#zhud b{font-size:13px}#zhud span{font-size:11px}
 }
 @media (max-height:520px){
   #goal{top:8px;left:50%;transform:translateX(-50%);width:auto;max-width:44vw}
   #orders{top:auto;bottom:150px;right:8px}#mini{width:80px;height:80px}
-  #tray{bottom:98px}#toasts{bottom:auto;top:56px}#speed{bottom:10px}
+  #tray{bottom:112px}#toasts{bottom:auto;top:56px}#speed{bottom:10px}
 }
 </style>
 <div id="hud" hidden>
@@ -1370,6 +1370,7 @@ function visuals(dt,I,playing){
   // rain
   if(rain.visible){rain.position.set(camera.position.x,0,camera.position.z);const a=rgeo2.attributes.position.array;for(let i=0;i<RN;i++){const o=i*6;let y=a[o+1]-30*dt;if(y<0){y+=30;const x=R(-40,40),z=R(-40,40);a[o]=x;a[o+2]=z;a[o+3]=x+.04;a[o+5]=z;}a[o+1]=y;a[o+4]=y+.9;}rgeo2.attributes.position.needsUpdate=true;}
 }
+function placeCamBtn(){const t=$('#tray'),b=$('#tC');if(!t||!b)return;const r=t.getBoundingClientRect();if(!r.height)return;b.style.bottom=Math.round(innerHeight-r.top+10)+'px';b.style.left=Math.round(r.left)+'px';}setInterval(placeCamBtn,500);
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
 const dpr=Math.min(2,devicePixelRatio||1);function sizeMini(){const s=mini.clientWidth||150;mini.width=mini.height=Math.round(s*dpr);}new ResizeObserver(sizeMini).observe(mini);
 OCC=[...HOUSEV,roofs,gRoofs,...TOWER_MESHES];updMotorLook();
