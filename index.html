@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ovos do Ninho: Entregas</title>
-<meta name="claude:search" content="Jogo de direção 3D no navegador em que você dirige uma perua verde dos anos 90 levando ovos caipiras de uma granja até varejões de uma cidade do interior. Buracos, lombadas, paralelepípedo, curvas fechadas e batidas quebram ovos, e só recebe quem entrega inteiro e no prazo. Tem turno de dia e turno da noite com chuva, minimapa, seta de destino e controles por teclado ou toque. Lembra jogos de entrega no estilo Crazy Taxi, com física simples.">
+<meta name="claude:search" content="Jogo de direção 3D no navegador em que você dirige uma perua verde dos anos 90 levando ovos caipiras de uma granja até varejões de uma cidade do interior. Buracos, lombadas, paralelepípedo, curvas fechadas e batidas quebram ovos, e só recebe quem entrega inteiro e no prazo. Tem turno de dia e turno da noite com chuva, minimapa, seta de destino e controles por teclado ou toque. Física simples e divertida.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: nostalgia de interior, bem-humorada, cheiro de estrada de terra e pomar de laranja.
    IDEA: o rótulo verde da caixa de ovos Ovos do Ninho vira a capa e o painel do jogo.
-   PICTURE: a Parati 94 verde-escura em 3D, com bandejas de ovos no vidro traseiro.
-   COLOUR and TYPE: verde-folha do rótulo, verde-escuro da Parati, gema e casca como acentos; DM Serif Display + Rubik.
+   PICTURE: a Perua 94 verde-escura em 3D, com bandejas de ovos no vidro traseiro.
+   COLOUR and TYPE: verde-folha do rótulo, verde-escuro da Perua, gema e casca como acentos; DM Serif Display + Rubik.
    LAYOUT: cena 3D em tela cheia; HUD em cantos, rótulo centralizado nos menus. */
 :root{color-scheme:dark;--leaf:#c3e2b2;--leaf2:#a9d495;--deep:#1d4a2a;--band:#2f6b3a;--ink:#f4efe2;--panel:rgba(12,27,18,.84);--yolk:#f2b632;--shell:#c98548;--bad:#ef6a4f;--good:#7fd36b}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
@@ -53,7 +53,7 @@ kbd{font:700 15px Rubik,sans-serif;background:#eef7e8;border:1px solid #8fb57e;b
   <div class="band">12 OVOS CAIPIRAS · ENTREGAS</div>
   <div class="lbody">
     <div class="brand"><span class="do">OVOS <i>do</i></span><span class="ninho">Ninh<span class="egg"></span></span></div>
-    <p class="lead">Leve os ovos da granja até os varejões de Araraquara na Parati 94. Buraco, lombada, paralelepípedo, curva fechada e batida quebram ovo. Só recebe quem entrega inteiro.</p>
+    <p class="lead">Leve os ovos da granja até os varejões de Araraquara na Perua 94. Buraco, lombada, paralelepípedo, curva fechada e batida quebram ovo. Só recebe quem entrega inteiro.</p>
     <div class="btns"><button id="bDay" disabled>Turno do dia</button><button id="bNight" disabled>Noite com chuva</button></div>
     <button id="bZom" class="zbtn" disabled>Noite dos Zumbis</button>
     <button id="bGar" class="qbtn">Garagem</button>
@@ -153,7 +153,7 @@ kbd{font:700 15px Rubik,sans-serif;background:#eef7e8;border:1px solid #8fb57e;b
 </style>
 <div id="hud" hidden>
   <div class="card" id="money"><b id="cash">R$ 0,00</b><span id="clock">06:00 · Turno do dia</span><span id="lvl">Nível 1</span><i class="xpb"><i id="xpFill"></i></i></div>
-  <div class="card" id="goal"><svg id="arrow" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="rgba(242,182,50,.18)"/><path d="M17 4 27 26 17 21 7 26Z" fill="#f2b632"/></svg><div><span id="goalTxt">Carregue a Parati na granja</span><span id="goalDist"></span></div></div>
+  <div class="card" id="goal"><svg id="arrow" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="rgba(242,182,50,.18)"/><path d="M17 4 27 26 17 21 7 26Z" fill="#f2b632"/></svg><div><span id="goalTxt">Carregue a Perua na granja</span><span id="goalDist"></span></div></div>
   <div class="card" id="miniWrap"><canvas id="mini" width="300" height="300" aria-label="Minimapa"></canvas></div>
   <ul class="card" id="orders"></ul>
   <div class="card" id="tray"><h4><span>Carga</span><span id="dz">0 dz</span></h4><div id="cells"></div><p id="trayTxt">Quebrados hoje: 0</p></div>
@@ -204,7 +204,7 @@ kbd{font:700 15px Rubik,sans-serif;background:#eef7e8;border:1px solid #8fb57e;b
 </div></div></div>
 <div id="garage" class="ovl" hidden><div class="label wide"><div class="band">GARAGEM DA GRANJA</div><div class="lbody" id="gBody"></div></div></div>
 <div id="adm" class="ovl" hidden><div class="label"><div class="band">PAINEL ADM</div><div class="lbody" id="admBody"></div></div></div>
-<div id="pause" class="ovl" hidden><div class="label"><div class="band">PAUSA</div><div class="lbody"><p class="lead">A Parati está estacionada e os ovos estão seguros.</p><button id="bQ2" class="qbtn">Gráficos: alto</button><div class="endb"><button id="resume">Continuar</button><button id="quit">Encerrar turno</button></div></div></div></div>
+<div id="pause" class="ovl" hidden><div class="label"><div class="band">PAUSA</div><div class="lbody"><p class="lead">A Perua está estacionada e os ovos estão seguros.</p><button id="bQ2" class="qbtn">Gráficos: alto</button><div class="endb"><button id="resume">Continuar</button><button id="quit">Encerrar turno</button></div></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -319,12 +319,13 @@ POSTOS.forEach(v=>{v.zx=v.bx+v.s[0]*20;v.zz=v.bz+v.s[1]*20;});
 const FUEL_PRICE=5.9;
 const TL=[{x:0,z:0},{x:40,z:0},{x:40,z:-40},{x:80,z:40},{x:-40,z:40},{x:40,z:480},{x:600,z:0},{x:640,z:-40}];const RADAR={x:-20,z:0};
 /* vehicles & save */
-const VEH={parati:{id:'parati',name:'Parati',cap0:40,capStep:10,tank0:40,maxV:27,acc:4.6,grip:1,roll:1,lat:5.5,half:1.25,cons:.008,price:0,lvl:1},
-  kombi:{id:'kombi',name:'Kombi',cap0:100,capStep:20,tank0:45,maxV:22,acc:3.6,grip:.86,roll:2.1,lat:4.6,half:1.45,cons:.0105,price:6000,lvl:15},
-  niva:{id:'niva',name:'Niva',cap0:30,capStep:8,tank0:42,maxV:25,acc:4.4,grip:1.08,roll:1.3,lat:6,half:1.1,cons:.0095,price:4500,lvl:10,tough:.65,off:.35,zres:.45}};
+const fem=()=>SV.veh==='parati';
+const VEH={parati:{id:'parati',name:'Perua 94',cap0:40,capStep:10,tank0:40,maxV:27,acc:4.6,grip:1,roll:1,lat:5.5,half:1.25,cons:.008,price:0,lvl:1},
+  kombi:{id:'kombi',name:'Furgão',cap0:100,capStep:20,tank0:45,maxV:22,acc:3.6,grip:.86,roll:2.1,lat:4.6,half:1.45,cons:.0105,price:6000,lvl:15},
+  niva:{id:'niva',name:'Jipinho 4x4',cap0:30,capStep:8,tank0:42,maxV:25,acc:4.4,grip:1.08,roll:1.3,lat:6,half:1.1,cons:.0095,price:4500,lvl:10,tough:.65,off:.35,zres:.45}};
 const DEF_SAVE={v:1,xp:0,cash:0,veh:'parati',owned:{parati:true,kombi:false,niva:false},col:{parati:0x1f3a2c,kombi:0x2f6fa8,niva:0x5d6b3e},cap:0,susp:0,tank:0,fuel:null,cannon:0,nitro:0,motor:0,feed:200};
 const FEED_PRICE=120;
-const MOTOR=[{name:'1.6 original',spd:1,acc:1},{name:'AP 1.8',spd:1.1,acc:1.12,price:1200},{name:'AP 1.8 Turbo',spd:1.265,acc:1.3,price:3000}];
+const MOTOR=[{name:'1.6 original',spd:1,acc:1},{name:'1.8 envenenado',spd:1.1,acc:1.12,price:1200},{name:'1.8 Turbo',spd:1.265,acc:1.3,price:3000}];
 const ZLVL=8;const CAN=[{dmg:1,rate:.45},{dmg:1.5,rate:.36},{dmg:2,rate:.28},{dmg:3,rate:.2}];const NIT=[null,{mult:1.3,acc:3,cap:3},{mult:1.42,acc:4,cap:4},{mult:1.55,acc:5.5,cap:5.5}];let boosting=false;
 function cleanSave(o){const d=JSON.parse(JSON.stringify(DEF_SAVE));if(!o||typeof o!=='object')return d;const n=(v,a,b,def)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):def;
   d.xp=n(o.xp,0,1e7,0);d.cash=n(o.cash,-1e6,1e8,0);d.owned.kombi=!!(o.owned&&o.owned.kombi);d.owned.niva=!!(o.owned&&o.owned.niva);d.veh=(o.veh==='kombi'||o.veh==='niva')&&d.owned[o.veh]?o.veh:'parati';
@@ -1066,7 +1067,7 @@ const PAST={x0:-370,x1:-326,z0:38,z1:58};
   const tl=ctex(256,64,(g,w,h)=>{g.fillStyle='#f4efe2';g.fillRect(0,0,w,h);g.fillStyle='#244a35';g.font='800 26px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('GALINHAS CAIPIRAS',w/2,h/2+2);});
   const ts=new THREE.Mesh(new THREE.PlaneGeometry(3,.75),new THREE.MeshBasicMaterial({map:tl,side:THREE.DoubleSide}));ts.position.set(-340,2.25,P.z0-.05);scene.add(ts);}
 
-/* ---------- the Parati ---------- */
+/* ---------- a perua ---------- */
 function buildParati(){
   const car=new THREE.Group(),body=new THREE.Group();car.add(body);
   const paint=new THREE.MeshStandardMaterial({color:SV.col.parati,metalness:.6,roughness:.3,envMap:envDay,envMapIntensity:1});
@@ -1240,7 +1241,7 @@ function newGame(mode){VS=vehSpec();resetZombieMode();const zm=mode==='zumbi';G=
   $('#menu').hidden=true;$('#end').hidden=true;$('#pause').hidden=true;$('#hud').hidden=false;$('#toasts').innerHTML='';
   $('#garage').hidden=true;$('#adm').hidden=true;$('#zhud').hidden=!zm;$('#nitBar').hidden=!SV.nitro;document.documentElement.classList.toggle('zmode',zm);document.documentElement.classList.toggle('hasnitro',SV.nitro>0);
   if(zm){PARATI.cannon.visible=KOMBI.cannon.visible=NIVA.cannon.visible=true;peds.forEach(p=>p.g.visible=false);}
-  toast(zm?'Noite dos Zumbis! Segure F (ou o botão Ovo) para atirar. Sobreviva até o amanhecer.':G.night?'Noite de chuva: pista lisa e ovo mais frágil':`${VS.name} carregada com ${VS.cap} dz. Bora pros varejões!`,zm?'bad':'info');}
+  toast(zm?'Noite dos Zumbis! Segure F (ou o botão Ovo) para atirar. Sobreviva até o amanhecer.':G.night?'Noite de chuva: pista lisa e ovo mais frágil':`${VS.name} carregad${fem()?'a':'o'} com ${VS.cap} dz. Bora pros varejões!`,zm?'bad':'info');}
 function spawnOrder(){const free=VAR.map((v,i)=>i).filter(i=>CITIES[VAR[i].city].lvl<=LVL&&(!G.zm||VAR[i].city===0)&&!G.orders.some(o=>o.v===i));if(!free.length)return;const v=free[Math.floor(Math.random()*free.length)];const V=VAR[v];
   const dz=Math.round((4+Math.random()*9)*(V.city?1.4:1)*(V.big||1)*Math.max(1,Math.sqrt(VS.cap/40)));const prazo=110+Math.hypot(V.zx-GRANJA.x,V.zz-GRANJA.z)/6+Math.random()*50;G.orders.push({v,dz,dz0:dz,t0:G.t,deadline:G.t+prazo});}
 function setEnv(night){scene.background=null;const fogC=night?0x141f33:0xcfe6f2;scene.fog=new THREE.Fog(fogC,night?30:150,night?190:720);
@@ -1327,9 +1328,9 @@ function showBest(){const bz=$('#bZom');bz.disabled=LVL<ZLVL;bz.textContent=LVL<
 
 /* ---------- progress & garage ---------- */
 function gainXp(v){const before=LVL;SV.xp=Math.max(0,SV.xp+v);if(G)G.xpGain+=v;LVL=levelOf(SV.xp);if(LVL>before)onLevelUp(before,LVL);}
-function onLevelUp(a,b){toast(`Subiu para o nível ${b}!`,'good');if(a<5&&b>=5)toast('Estrada para Américo Brasiliense liberada!','good');if(a<10&&b>=10){toast('Estrada para São Carlos liberada!','good');toast('O jipinho Niva está à venda na garagem!','good');}if(a<15&&b>=15)toast('A Kombi está à venda na garagem!','good');applyUnlocks();saveNow();}
+function onLevelUp(a,b){toast(`Subiu para o nível ${b}!`,'good');if(a<5&&b>=5)toast('Estrada para Américo Brasiliense liberada!','good');if(a<10&&b>=10){toast('Estrada para São Carlos liberada!','good');toast('O Jipinho 4x4 está à venda na garagem!','good');}if(a<15&&b>=15)toast('O Furgão está à venda na garagem!','good');applyUnlocks();saveNow();}
 function addMoney(v){if(G)G.money+=v;SV.cash+=v;}
-function nextUnlock(){return LVL<5?'Nível 5 libera a estrada para Américo Brasiliense':LVL<10?'Nível 10 libera a estrada para São Carlos':LVL<15?'Nível 15 libera a compra da Kombi':'Tudo liberado. Agora é faturar!';}
+function nextUnlock(){return LVL<5?'Nível 5 libera a estrada para Américo Brasiliense':LVL<10?'Nível 10 libera a estrada para São Carlos':LVL<15?'Nível 15 libera a compra do Furgão':'Tudo liberado. Agora é faturar!';}
 function xpPct(){const a=xpFor(LVL),b=xpFor(LVL+1);return Math.max(0,Math.min(1,(SV.xp-a)/(b-a)));}
 const COLORS=[[0x1f3a2c,'Verde original'],[0x8e1d1d,'Vermelho'],[0x1f3f7a,'Azul'],[0x2f6fa8,'Azul claro'],[0xe8e6df,'Branco'],[0x9aa1a6,'Prata'],[0x141516,'Preto'],[0xd9a52e,'Amarelo'],[0xc9b48a,'Bege'],[0x5a2a5e,'Vinho'],[0x5d6b3e,'Verde oliva'],[0xb59a6a,'Areia']];
 const PAINT=150;
@@ -1344,10 +1345,10 @@ function renderGarage(msg){VS=vehSpec();const dots=n=>`<span class="dots">${[0,1
     return `<div class="veh ${sel?'sel':''}"><b>${v.name}</b><small>${{parati:'Ágil e econômica. Começa com 40 dz e 40 L.',niva:'Jipinho 4x4 com quebra-mato, snorkel e bagageiro. Leva menos (30 dz), mas quebra 35% menos ovo, anda bem fora do asfalto, aguenta o dobro dos zumbis e passa por cima deles a partir de 15 km/h.',kombi:'Lenta e balança nas curvas, mas leva muito mais. Começa com 100 dz e 45 L.'}[id]}</small>${act}</div>`;};
   $('#gBody').innerHTML=`<div class="gtop"><div><b>Nível ${LVL}</b><span class="gxp"><i style="width:${(xpPct()*100).toFixed(0)}%"></i></span><small>${Math.floor(SV.xp)} XP · ${nextUnlock()}</small></div><div class="gcash"><b>${fmtR(SV.cash)}</b><small>caixa da granja</small></div></div>
   <div class="gsec"><h3>Veículo</h3><div class="vehs">${vcard('parati')}${vcard('niva')}${vcard('kombi')}</div></div>
-  <div class="gsec"><h3>Pintura ${SV.veh==='niva'?'do':'da'} ${VS.name} · ${fmtR(PAINT)}</h3><div class="sw">${COLORS.map(([c,n])=>`<button data-a="paint" data-c="${c}" class="${SV.col[SV.veh]===c?'sel':''}" style="background:#${c.toString(16).padStart(6,'0')}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>
+  <div class="gsec"><h3>Pintura ${fem()?'da':'do'} ${VS.name} · ${fmtR(PAINT)}</h3><div class="sw">${COLORS.map(([c,n])=>`<button data-a="paint" data-c="${c}" class="${SV.col[SV.veh]===c?'sel':''}" style="background:#${c.toString(16).padStart(6,'0')}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>
   <div class="gsec"><h3>Melhorias</h3>${UPS.map(u=>{const l=SV[u.k];return `<div class="up"><div><b>${u.name}</b>${dots(l)}<small>${u.info()}${u.k==='cap'?' · vale para todos os veículos':''}</small></div>${l<3?`<button class="gbtn" data-a="up" data-k="${u.k}" ${SV.cash<u.prices[l]?'disabled':''}>${fmtR(u.prices[l])}</button>`:'<button class="gbtn alt" disabled>Máximo</button>'}</div>`;}).join('')}</div>
   <div class="gsec"><h3>Ração das galinhas</h3><div class="up"><div><b>${Math.round(SV.feed)} kg no silo</b><small>Cada 300 ovos entregues gastam 100 kg. Sem ração, as galinhas não botam e não dá para carregar. ${SV.feed>0?`Dá para mais ${Math.floor(SV.feed*3/12)} dz.`:'O silo está vazio!'}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="gbtn" data-a="feed" data-q="100" ${SV.cash<FEED_PRICE?'disabled':''}>100 kg · ${fmtR(FEED_PRICE)}</button><button class="gbtn alt" data-a="feed" data-q="500" ${SV.cash<FEED_PRICE*4.6?'disabled':''}>500 kg · ${fmtR(FEED_PRICE*4.6)}</button></div></div></div>
-  <div class="gsec"><h3>Motor da Parati</h3>${(()=>{const m=SV.motor,cur=MOTOR[m],nx=MOTOR[m+1],top=k=>Math.round(VEH.parati.maxV*MOTOR[k].spd*3.6);return `<div class="up"><div><b>${cur.name}</b><span class="dots">${[1,2].map(i=>`<i class="${i<=m?'on':''}"></i>`).join('')}</span><small>Velocidade máxima ${top(m)} km/h${nx?` → ${top(m+1)} km/h com o ${nx.name} (+${m?15:10}%)`:', no máximo'}${SV.veh!=='parati'?' · vale só para a Parati':''}</small></div>${nx?`<button class="gbtn" data-a="motor" ${SV.cash<nx.price?'disabled':''}>${nx.name} · ${fmtR(nx.price)}</button>`:'<button class="gbtn alt" disabled>Máximo</button>'}</div>`;})()}</div>
+  <div class="gsec"><h3>Motor da Perua</h3>${(()=>{const m=SV.motor,cur=MOTOR[m],nx=MOTOR[m+1],top=k=>Math.round(VEH.parati.maxV*MOTOR[k].spd*3.6);return `<div class="up"><div><b>${cur.name}</b><span class="dots">${[1,2].map(i=>`<i class="${i<=m?'on':''}"></i>`).join('')}</span><small>Velocidade máxima ${top(m)} km/h${nx?` → ${top(m+1)} km/h com o ${nx.name} (+${m?15:10}%)`:', no máximo'}${SV.veh!=='parati'?' · vale só para a Perua':''}</small></div>${nx?`<button class="gbtn" data-a="motor" ${SV.cash<nx.price?'disabled':''}>${nx.name} · ${fmtR(nx.price)}</button>`:'<button class="gbtn alt" disabled>Máximo</button>'}</div>`;})()}</div>
   <div class="gsec"><h3>Noite dos Zumbis</h3>${LVL>=ZLVL?ZUPS.map(u=>{const l=SV[u.k];return `<div class="up"><div><b>${u.name}</b>${dots(l)}<small>${u.info()}</small></div>${l<3?`<button class="gbtn" data-a="zup" data-k="${u.k}" ${SV.cash<u.prices[l]?'disabled':''}>${u.k==='nitro'&&l===0?'Comprar ':''}${fmtR(u.prices[l])}</button>`:'<button class="gbtn alt" disabled>Máximo</button>'}</div>`;}).join(''):`<small style="display:block">Libera no nível ${ZLVL}: canhão de ovos no teto e nitro.</small>`}</div>
   <div class="gsec"><h3>Progresso salvo neste aparelho</h3><div class="prog"><button class="gbtn alt" data-a="copy">Copiar código</button><button class="gbtn alt" data-a="paste">Colar código</button><button class="gbtn alt" data-a="reset">${resetArm?'Toque de novo para zerar':'Zerar progresso'}</button></div><div id="codeBox"></div></div>
   <p id="gMsg">${msg||''}</p><div class="gfoot"><button class="gbtn" style="width:100%" data-a="back">Voltar</button></div>`;}
@@ -1357,18 +1358,18 @@ function encodeSave(){return 'NINHO1.'+btoa(unescape(encodeURIComponent(JSON.str
 $('#gBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;let msg='';
   if(a!=='reset')resetArm=false;
   if(a==='back'){closeGarage();return;}
-  if(a==='use'){selectVeh(b.dataset.v);saveNow();msg=`${VS.name} pronta para o próximo turno.`;}
-  if(a==='buy'){const v=VEH[b.dataset.v];if(SV.cash>=v.price&&LVL>=v.lvl){SV.cash-=v.price;SV.owned[v.id]=true;selectVeh(v.id);saveNow();msg=v.id==='niva'?'Niva comprado! Ele já está na garagem.':`${v.name} comprada! Ela já está na garagem.`;}}
+  if(a==='use'){selectVeh(b.dataset.v);saveNow();msg=`${VS.name} pront${fem()?'a':'o'} para o próximo turno.`;}
+  if(a==='buy'){const v=VEH[b.dataset.v];if(SV.cash>=v.price&&LVL>=v.lvl){SV.cash-=v.price;SV.owned[v.id]=true;selectVeh(v.id);saveNow();msg=v.id==='niva'?'Jipinho 4x4 comprado! Ele já está na garagem.':`${v.name} comprado! Ele já está na garagem.`;}}
   if(a==='paint'){const c=+b.dataset.c;if(SV.col[SV.veh]===c)return;if(SV.cash<PAINT){msg='Caixa insuficiente para a pintura.';}else{SV.cash-=PAINT;SV.col[SV.veh]=c;P.paint.color.set(c);saveNow();msg='Pintura nova!';}}
   if(a==='feed'){const q=+b.dataset.q,pr=q===500?FEED_PRICE*4.6:FEED_PRICE;if(SV.cash>=pr){SV.cash-=pr;SV.feed+=q;saveNow();msg=`${q} kg de ração no silo.`;}}
-  if(a==='motor'){const nx=MOTOR[SV.motor+1];if(nx&&SV.cash>=nx.price){SV.cash-=nx.price;SV.motor++;VS=vehSpec();saveNow();msg=`Motor ${nx.name} instalado na Parati!`;updMotorLook();}}
+  if(a==='motor'){const nx=MOTOR[SV.motor+1];if(nx&&SV.cash>=nx.price){SV.cash-=nx.price;SV.motor++;VS=vehSpec();saveNow();msg=`Motor ${nx.name} instalado na Perua!`;updMotorLook();}}
   if(a==='zup'){const u=ZUPS.find(x=>x.k===b.dataset.k),l=SV[u.k];if(l<3&&SV.cash>=u.prices[l]){SV.cash-=u.prices[l];SV[u.k]++;saveNow();document.documentElement.classList.toggle('hasnitro',SV.nitro>0);msg=u.k==='nitro'&&l===0?'Nitro instalado!':`${u.name} melhorado.`;}}
   if(a==='up'){const u=UPS.find(x=>x.k===b.dataset.k),l=SV[u.k];if(l<3&&SV.cash>=u.prices[l]){SV.cash-=u.prices[l];SV[u.k]++;VS=vehSpec();saveNow();msg=`${u.name} melhorada.`;}}
   if(a==='copy'){const code=encodeSave();let ok=false;try{navigator.clipboard.writeText(code).then(()=>{const m=$('#gMsg');if(m)m.textContent='Código copiado. Cole no outro aparelho em Garagem > Colar código.';}).catch(()=>{});ok=true;}catch(_){}
     renderGarage(ok?'Copiando o código…':'');$('#codeBox').innerHTML='<textarea id="code" readonly></textarea>';$('#code').value=code;$('#code').select();return;}
   if(a==='paste'){renderGarage();$('#codeBox').innerHTML='<textarea id="code" placeholder="Cole aqui o código NINHO1..."></textarea><button class="gbtn" data-a="load" style="margin-top:8px">Carregar progresso</button>';$('#code').focus();return;}
   if(a==='load'){const t=($('#code').value||'').trim();try{if(!t.startsWith('NINHO1.'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));SV=cleanSave(o);LVL=levelOf(SV.xp);PARATI.paint.color.set(SV.col.parati);KOMBI.paint.color.set(SV.col.kombi);NIVA.paint.color.set(SV.col.niva);selectVeh(SV.veh);applyUnlocks();updMotorLook();saveNow();msg='Progresso carregado!';}catch(_){msg='Código inválido. Confira se copiou ele inteiro.';}}
-  if(a==='reset'){if(!resetArm){resetArm=true;renderGarage('Isso apaga nível, caixa, melhorias, a Niva e a Kombi. Toque de novo para confirmar.');return;}resetArm=false;SV=cleanSave(null);LVL=1;PARATI.paint.color.set(SV.col.parati);KOMBI.paint.color.set(SV.col.kombi);NIVA.paint.color.set(SV.col.niva);selectVeh('parati');applyUnlocks();updMotorLook();saveNow();msg='Progresso zerado. Começando do nível 1.';}
+  if(a==='reset'){if(!resetArm){resetArm=true;renderGarage('Isso apaga nível, caixa, melhorias, o Jipinho e o Furgão. Toque de novo para confirmar.');return;}resetArm=false;SV=cleanSave(null);LVL=1;PARATI.paint.color.set(SV.col.parati);KOMBI.paint.color.set(SV.col.kombi);NIVA.paint.color.set(SV.col.niva);selectVeh('parati');applyUnlocks();updMotorLook();saveNow();msg='Progresso zerado. Começando do nível 1.';}
   renderGarage(msg);});
 $('#bGar').onclick=()=>openGarage('menu');
 const IS_ADM=false;if(IS_ADM)$('#bAdm').hidden=false;
@@ -1463,7 +1464,7 @@ function game(dt,I){
   hitCd-=dt;if(I.hit>1.5&&hitCd<=0){hitCd=.5;shake=Math.max(shake,Math.min(.6,I.hit*.05));Bn.v+=.8;if(!breakEggs(Math.max(0,I.hit-1.5)*.012,'Batida!'))toast('Batida!','bad');}
   // load at granja
   if(Math.hypot(C.x-GRANJA.x,C.z-GRANJA.z)<4.6&&spd<2.5&&G.eggs<VS.cap*12){G.loadT+=dt;if(G.loadT>1.4&&SV.feed<=0){if(SV.cash>=FEED_PRICE){SV.feed+=100;addMoney(-FEED_PRICE);G.feedSpent+=FEED_PRICE;saveNow();toast(`Ração acabou: comprou 100 kg (−${fmtR(FEED_PRICE)})`,'info');}else{G.loadT=0;hint('nofeed','Sem ração e sem caixa! As galinhas não botaram. Faça entregas para juntar dinheiro.',8);}}
-  if(G.loadT>1.4){G.eggs=VS.cap*12;G.loadedDz=VS.cap;G.brokenLoad=0;G.loadT=0;breakAcc=0;updTray(true);toast(`${VS.name} carregada: ${VS.cap} dz`,'good');}}else G.loadT=0;
+  if(G.loadT>1.4){G.eggs=VS.cap*12;G.loadedDz=VS.cap;G.brokenLoad=0;G.loadT=0;breakAcc=0;updTray(true);toast(`${VS.name} carregad${fem()?'a':'o'}: ${VS.cap} dz`,'good');}}else G.loadT=0;
   // deliver
   let inZone=false;
   VAR.forEach((v,i)=>{if(Math.hypot(C.x-v.zx,C.z-v.zz)>4.6)return;const o=G.orders.find(q=>q.v===i);if(!o)return;inZone=true;if(spd>2.5)return;
