@@ -918,8 +918,43 @@ function shed(cx,cz){const L=40,W=10;mesh(new THREE.BoxGeometry(L,.8,W),shedBase
   for(let k=0;k<3;k++){const fp=mesh(new THREE.CylinderGeometry(.07,.07,L-2,6),lam(0xb0b6b8),cx,1.4+k*.0,cz+(k-1)*2.6,false);fp.rotation.z=Math.PI/2;}
   boxes.push({x0:cx-L/2,x1:cx+L/2,z0:cz-W/2,z1:cz+W/2});}
 shed(-345,-28);shed(-345,28);
-const house=mesh(new THREE.BoxGeometry(10,3.4,9),lam(0xf0dca8),-312,1.7,-44,true);boxes.push({x0:-317,x1:-307,z0:-48.5,z1:-39.5});
-mesh(new THREE.ConeGeometry(7.5,2.6,4),lam(0xa4512e),-312,4.7,-44,true).rotation.y=Math.PI/4;
+/* casa de fazenda: alpendre na frente, telhado de 4 águas com telha, janelas de madeira */
+{const HX=-310,HZ=-48,W=16,D=9,H=3.4,PD=3.2,g=new THREE.Group();scene.add(g);
+  const add=(geo,m,x,y,z,sh)=>{const o=new THREE.Mesh(geo,m);o.position.set(HX+x,y,HZ+z);o.castShadow=sh!==false;o.receiveShadow=true;g.add(o);return o;};
+  const wallT=ctex(256,128,(c,w,h)=>{c.fillStyle='#f3efe4';c.fillRect(0,0,w,h);for(let i=0;i<900;i++){const v=225+Math.floor(rnd()*25);c.fillStyle=`rgba(${v},${v-4},${v-14},.5)`;c.fillRect(rnd()*w,rnd()*h,2+rnd()*3,2+rnd()*3);}
+    c.fillStyle='#2f6680';c.fillRect(0,h*.76,w,h*.24);c.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<120;i++)c.fillRect(rnd()*w,h*.76+rnd()*h*.24,2,2);c.fillStyle='#e8e1d0';c.fillRect(0,h*.74,w,h*.025);},[3,1]);
+  const tileT=ctex(128,128,(c,w,h)=>{c.fillStyle='#a8492b';c.fillRect(0,0,w,h);for(let r=0;r<8;r++){for(let k=0;k<8;k++){const x=k*16+(r%2)*8,y=r*16;const gr=c.createLinearGradient(x,0,x+16,0);gr.addColorStop(0,'#8e3a20');gr.addColorStop(.5,['#c25a35','#b8532f','#ca6640'][(r+k)%3]);gr.addColorStop(1,'#7d321b');c.fillStyle=gr;c.fillRect(x,y,15,16);}c.fillStyle='rgba(40,15,8,.45)';c.fillRect(0,r*16+14,w,2);}
+    for(let i=0;i<40;i++){c.fillStyle='rgba(50,60,40,.18)';c.fillRect(rnd()*w,rnd()*h,3+rnd()*6,2+rnd()*4);}});tileT.wrapS=tileT.wrapT=THREE.RepeatWrapping;
+  const wall=lam(0xffffff,{map:wallT}),wood=lam(0x6e4428),woodL=lam(0x8c5a34),shut=lam(0x2f6f4e),frame=lam(0xf6f3ea),glass=lam(0x26323a),floorT=lam(0xa4533a),stone=lam(0x9a958a);
+  add(new THREE.BoxGeometry(W,H,D),wall,0,H/2,0);
+  add(new THREE.BoxGeometry(W+5,.4,D+PD+.6),stone,0,.2,PD/2,false);
+  add(new THREE.BoxGeometry(W+4.8,.06,PD),floorT,0,.43,D/2+PD/2,false);
+  for(let k=0;k<3;k++)add(new THREE.BoxGeometry(3,.14,.45),stone,0,.07+k*.14,D/2+PD+.45-k*.38+.2,false);
+  const pz=D/2+PD-.15;for(const x of[-10,-6.5,-3.2,3.2,6.5,10])add(new THREE.BoxGeometry(.24,H-.4,.24),woodL,x,.4+(H-.4)/2,pz);
+  for(const[x0,x1]of[[-10,-3.2],[3.2,10]]){add(new THREE.BoxGeometry(x1-x0,.1,.1),woodL,(x0+x1)/2,1.35,pz,false);add(new THREE.BoxGeometry(x1-x0,.08,.08),woodL,(x0+x1)/2,.85,pz,false);for(let x=x0+.5;x<x1;x+=.5)add(new THREE.BoxGeometry(.05,.9,.05),woodL,x,.9,pz,false);}
+  for(const z of[0,D/2+PD/2])for(const sx of[-1,1]){}
+  add(new THREE.BoxGeometry(W+5,.22,.22),woodL,0,H-.05,pz,false);
+  const win=(x,z,ry,big)=>{const o=new THREE.Group();o.position.set(HX+x,0,HZ+z);o.rotation.y=ry;g.add(o);const w=big?1.3:1.1,h=1.4;
+    const f=new THREE.Mesh(new THREE.BoxGeometry(w+.2,h+.2,.08),frame);f.position.set(0,1.9,0);o.add(f);const gl=new THREE.Mesh(new THREE.BoxGeometry(w,h,.1),glass);gl.position.set(0,1.9,0);o.add(gl);
+    for(const s of[-1,1]){const sh=new THREE.Mesh(new THREE.BoxGeometry(w/2,h,.06),shut);sh.position.set(s*(w/2+w/4+.08),1.9,.12);sh.rotation.y=s*-.35;o.add(sh);for(let k=0;k<5;k++){const sl=new THREE.Mesh(new THREE.BoxGeometry(w/2-.06,.03,.08),lam(0x245a3e));sl.position.set(s*(w/2+w/4+.08),1.35+k*.27,.14);sl.rotation.y=s*-.35;o.add(sl);}}
+    const sill=new THREE.Mesh(new THREE.BoxGeometry(w+.4,.08,.25),frame);sill.position.set(0,1.15,.1);o.add(sill);};
+  for(const x of[-5.8,-2.8,2.8,5.8])win(x,D/2+.03,0,true);for(const x of[-5,0,5])win(x,-D/2-.03,Math.PI);for(const z of[-2,2]){win(W/2+.03,z,Math.PI/2);win(-W/2-.03,z,-Math.PI/2);}
+  add(new THREE.BoxGeometry(1.7,2.5,.1),frame,0,1.25+.4,D/2+.02,false);for(const s of[-1,1]){const dr=add(new THREE.BoxGeometry(.75,2.3,.08),wood,s*.4,1.15+.42,D/2+.08,false);}
+  add(new THREE.BoxGeometry(.08,.08,.08),lam(0xd4af37),.12,1.5,D/2+.14,false);
+  const rw=(W+5+.8)/2,rd=(D+PD+1.4)/2,rh=2.6,rz=PD/2,rx=rw-rd;
+  const v=[-rw,0,-rd, rw,0,-rd, rw,0,rd, -rw,0,rd, -rx,rh,0, rx,rh,0],idx=[0,4,5, 0,5,1, 1,5,2, 2,5,4, 2,4,3, 3,4,0];
+  const pos=[],uv=[];for(const i of idx){const x=v[i*3],y=v[i*3+1],z=v[i*3+2];pos.push(x,y,z);uv.push((x+z*0)/2.2,(Math.abs(z)+y*.0)/2.2+y/2.2);}
+  const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));rg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));rg.computeVertexNormals();
+  const roof=new THREE.Mesh(rg,lam(0xffffff,{map:tileT,side:THREE.DoubleSide}));roof.position.set(HX,H,HZ+rz);roof.castShadow=true;roof.receiveShadow=true;g.add(roof);
+  add(new THREE.BoxGeometry(2*rx+.3,.22,.32),lam(0x8e3a20),0,H+rh+.04,rz,false);
+  const fasc=lam(0xf3efe4);add(new THREE.BoxGeometry(2*rw,.18,.12),fasc,0,H-.05,rz+rd,false);add(new THREE.BoxGeometry(2*rw,.18,.12),fasc,0,H-.05,rz-rd,false);
+  add(new THREE.BoxGeometry(1.1,3.2,1.1),lam(0xe9e3d4),5.5,H+1.5,-2.2);add(new THREE.BoxGeometry(1.35,.25,1.35),lam(0x8e3a20),5.5,H+3.2,-2.2);
+  for(const x of[-8,-7])add(new THREE.BoxGeometry(.5,.45,1.6),wood,x+1,.65,D/2+1.2,false);
+  {const bx=-8.4,bz=D/2+1.6;add(new THREE.BoxGeometry(1.8,.08,.45),woodL,bx+5,.9,bz,false);for(const s of[-1,1])add(new THREE.BoxGeometry(.08,.45,.4),woodL,bx+5+s*.8,.66,bz,false);}
+  for(const x of[-9.3,9.3])for(const s of[0]){add(new THREE.CylinderGeometry(.32,.25,.5,10),lam(0xa4512e),x,.68,D/2+PD-.6,false);add(new THREE.IcosahedronGeometry(.45,0),lam(0x3f7a2e),x,1.2,D/2+PD-.6,false);}
+  {const tx=10.5,tz=-6.2;for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])add(new THREE.BoxGeometry(.2,4,.2),woodL,tx+a*.9,2,tz+b*.9);add(new THREE.BoxGeometry(2.2,.15,2.2),woodL,tx,4.05,tz);add(new THREE.CylinderGeometry(1,.85,1.3,16),lam(0x3c78b4),tx,4.8,tz);add(new THREE.CylinderGeometry(1.05,1.05,.12,16),lam(0x2f6698),tx,5.5,tz);}
+  for(let k=0;k<7;k++){const fx=-10.5+k*1.2;add(new THREE.IcosahedronGeometry(.35+rnd()*.15,0),lam([0xd94f6a,0xf2c230,0xe86b2c,0x9b59b6][k%4]),fx,.55,D/2+PD+1.3,false);}
+  boxes.push({x0:HX-W/2,x1:HX+W/2,z0:HZ-D/2,z1:HZ+D/2},{x0:HX-10.6,x1:HX+10.6,z0:HZ+D/2,z1:HZ+D/2+PD+.3},{x0:HX+9.3,x1:HX+11.7,z0:HZ-7.4,z1:HZ-5});}
 {const sx=-352,sz=0,met=new THREE.MeshStandardMaterial({color:0xffffff,map:(()=>{const t=corrTex.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.rotation=Math.PI/2;t.repeat.set(1,22);return t;})(),metalness:.55,roughness:.4,envMap:envDay,envMapIntensity:.7}),steel=lam(0x8e969a),dark=lam(0x4d5559);
   for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]]){mesh(new THREE.BoxGeometry(.28,3.6,.28),steel,sx+a*2.2,1.8,sz+b*2.2,true);}
   for(const a of[1,-1]){const br=mesh(new THREE.BoxGeometry(.1,.1,6.2),steel,sx+a*2.2,1.6,sz,false);br.rotation.x=.55;const br2=mesh(new THREE.BoxGeometry(6.2,.1,.1),steel,sx,1.6,sz+a*2.2,false);br2.rotation.z=.55;}
