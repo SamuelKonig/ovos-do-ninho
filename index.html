@@ -254,7 +254,14 @@ const envDay=envFrom('#5fa6dc','#e9f3f7','#6b7a45'),envNight=envFrom('#04070f','
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);}t.anisotropy=4;return t;}
 function noise(base,cols,n){return(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=cols[i%cols.length];const s=1+rnd()*3;g.fillRect(rnd()*w,rnd()*h,s,s);}};}
 const grassTex=ctex(128,128,noise('#6f9a45',['#7fae4f','#628c3b','#86b45a','#5d8538'],2600),[200,150]);
-const asphTex=ctex(128,128,noise('#56595b',['#606366','#4b4e50','#6b6e71'],2400),[50,50]);
+const asphTex=ctex(512,512,(g,w,h)=>{g.fillStyle='#55585a';g.fillRect(0,0,w,h);
+  for(let i=0;i<26;i++){const x=rnd()*w,y=rnd()*h,r=40+rnd()*110,gr=g.createRadialGradient(x,y,0,x,y,r);const d=rnd()<.5;gr.addColorStop(0,d?'rgba(40,42,44,.22)':'rgba(120,122,124,.13)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;for(const ox of[-w,0,w])for(const oy of[-h,0,h])g.fillRect(x+ox-r,y+oy-r,r*2,r*2);}
+  const im=g.getImageData(0,0,w,h),D=im.data;for(let i=0;i<D.length;i+=4){const n=(rnd()-.5)*26+(rnd()<.04?(rnd()<.5?-30:34):0);D[i]+=n;D[i+1]+=n;D[i+2]+=n+1;}g.putImageData(im,0,0);
+  g.fillStyle='rgba(38,40,42,.55)';for(let i=0;i<3;i++){const x=40+rnd()*(w-180),y=40+rnd()*(h-180);g.fillRect(x,y,50+rnd()*90,30+rnd()*70);}
+  g.strokeStyle='rgba(30,30,30,.45)';g.lineWidth=1.2;for(let i=0;i<7;i++){let x=30+rnd()*(w-60),y=30+rnd()*(h-60);g.beginPath();g.moveTo(x,y);for(let k=0;k<7;k++){x=Math.max(4,Math.min(w-4,x+(rnd()-.5)*40));y=Math.max(4,Math.min(h-4,y+(rnd()-.5)*40));g.lineTo(x,y);}g.stroke();}
+  for(let i=0;i<5;i++){const x=rnd()*w,y=rnd()*h,r=6+rnd()*14;g.fillStyle='rgba(25,25,28,.25)';g.beginPath();g.ellipse(x,y,r,r*.6,rnd()*3,0,7);g.fill();}
+},[50,50]);
+function asphFor(W,H){const t=asphTex.clone();t.needsUpdate=true;t.repeat.set(W/9,H/9);return lam(0xffffff,{map:t});}
 const yardTex=ctex(128,128,noise('#8f7450',['#9c7f58','#82684a','#a68a62'],2400),[14,20]);
 function dirtTex(len){return ctex(64,128,noise('#ab7a4b',['#b98858','#95663e','#c4955f','#8a5d38'],1800),[1,len/9]);}
 const cobTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#3e3a35';g.fillRect(0,0,w,h);const cols=['#8d857a','#7b7469','#9a9184','#857c70','#a09584'];for(let r=0;r<8;r++)for(let c=0;c<9;c++){g.fillStyle=cols[(r*7+c*3)%5];const x=c*32-(r%2)*16+2,y=r*32+2;g.beginPath();g.roundRect?g.roundRect(x,y,28,28,7):g.rect(x,y,28,28);g.fill();}},[45,45]);
@@ -339,7 +346,11 @@ const inRect=(x,z,x0,x1,z0,z1)=>x>x0&&x<x1&&z>z0&&z<z1;
 
 /* ---------- ground ---------- */
 flat(2000,1500,lam(0xffffff,{map:grassTex}),100,0,250);
-CITIES.forEach(c=>flat(c.x1-c.x0,c.z1-c.z0,lam(0xffffff,{map:asphTex}),(c.x0+c.x1)/2,0.02,(c.z0+c.z1)/2));
+CITIES.forEach(c=>flat(c.x1-c.x0,c.z1-c.z0,asphFor(c.x1-c.x0,c.z1-c.z0),(c.x0+c.x1)/2,0.02,(c.z0+c.z1)/2));
+{const dashM=new THREE.MeshLambertMaterial({color:0xe8e4d4,polygonOffset:true,polygonOffsetFactor:-2});const dg=new THREE.PlaneGeometry(.13,1.7);dg.rotateX(-Math.PI/2);const dashes=inst(dg,dashM,4000,false);dashes.receiveShadow=true;
+  CITIES.forEach(c=>{for(const x of c.SX)for(let k=0;k<c.SZ.length-1;k++)for(let z=c.SZ[k]+9;z<=c.SZ[k+1]-9;z+=3.4)if(!inRect(x,z+.85,-6,86,-46,46))put(dashes,x,.03,z+.85,1,1,1);
+    for(const z of c.SZ)for(let k=0;k<c.SX.length-1;k++)for(let x=c.SX[k]+9;x<=c.SX[k+1]-9;x+=3.4)if(!inRect(x+.85,z,-6,86,-46,46))put(dashes,x+.85,.03,z,1,1,1,undefined,Math.PI/2);});
+  dashes.instanceMatrix.needsUpdate=true;}
 flat(90,90,lam(0xffffff,{map:cobTex}),40,0.03,0);
 flat(80,110,lam(0xffffff,{map:yardTex}),-328,0.015,0);
 for(let i=0;i<ROAD.length-1;i++){const[ax,az]=ROAD[i],[bx,bz]=ROAD[i+1];const len=Math.hypot(bx-ax,bz-az);const ry=Math.atan2(bx-ax,bz-az);const m=flat(9.6,len,lam(0xffffff,{map:dirtTex(len)}),(ax+bx)/2,0.012+i*0.0006,(az+bz)/2,ry);
@@ -362,12 +373,20 @@ for(let k=0;k<17;k++){const i=1+Math.floor(rnd()*(ROAD.length-3));const[ax,az]=R
   const h=new THREE.Mesh(new THREE.CircleGeometry(r,14),potMat);h.rotation.x=-Math.PI/2;h.position.set(x,0.07,z);h.renderOrder=3;scene.add(h);}
 
 /* ---------- trees ---------- */
-const trunkGeo=new THREE.CylinderGeometry(.12,.17,1,5);trunkGeo.translate(0,.5,0);
-const crownGeo=new THREE.IcosahedronGeometry(1,0);
-const trunks=inst(trunkGeo,lam(0x6b4a2e),2700,false);
-const crowns=inst(crownGeo,lam(0xffffff),2700,true);
+const trunkGeo=(()=>{const t=new THREE.CylinderGeometry(.1,.19,1,6,3);t.translate(0,.5,0);const p=t.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<.05){p.setX(i,p.getX(i)*1.35);p.setZ(i,p.getZ(i)*1.35);}else if(y>.3){p.setX(i,p.getX(i)+Math.sin(y*5)*.03);}}t.computeVertexNormals();
+  const b1=new THREE.CylinderGeometry(.04,.07,.55,5);b1.translate(0,.27,0);b1.rotateZ(.75);b1.translate(.02,.78,0);const b2=new THREE.CylinderGeometry(.035,.06,.5,5);b2.translate(0,.25,0);b2.rotateZ(-.7);b2.rotateY(1.9);b2.translate(0,.86,0);return mergeVC([[t,null,0xffffff],[b1,null,0xffffff],[b2,null,0xffffff]]);})();
+const crownGeo=(()=>{const L=[[0,0,0,1],[.5,-.18,.22,.7],[-.42,-.12,-.3,.72],[.05,.32,-.12,.68],[-.25,-.25,.42,.62]],parts=[];
+  for(const[x,y,z,r]of L){const g=new THREE.IcosahedronGeometry(r,0).toNonIndexed();const p=g.attributes.position;
+    for(let i=0;i<p.count;i++){const k=1+(((Math.sin(p.getX(i)*9.1+p.getY(i)*7.3+p.getZ(i)*5.7+x*13)*43758.5)%1+1)%1-.5)*.22;p.setXYZ(i,p.getX(i)*k,p.getY(i)*k,p.getZ(i)*k);}
+    g.translate(x*.62,y*.6,z*.62);g.scale(.82,.82,.82);parts.push([g,null,0xffffff]);}
+  const m=mergeVC(parts);m.computeVertexNormals();const p=m.attributes.position,c=m.attributes.color;
+  for(let i=0;i<p.count;i++){const y=p.getY(i),v=Math.min(1,Math.max(.5,.78+y*.28))*(.9+((i*7919)%13)/13*.18);c.setXYZ(i,v,v,v*.95);}
+  const n=m.attributes.normal;for(let i=0;i<p.count;i+=3){let nx=0,ny=0,nz=0;for(let k=0;k<3;k++){nx+=n.getX(i+k);ny+=n.getY(i+k);nz+=n.getZ(i+k);}const l=Math.hypot(nx,ny,nz)||1;for(let k=0;k<3;k++){n.setXYZ(i+k,nx/l,ny/l,nz/l);}}
+  return m;})();
+const trunks=inst(trunkGeo,lam(0x6e4d31,{vertexColors:true}),2700,false);
+const crowns=inst(crownGeo,lam(0xffffff,{vertexColors:true}),2700,true);
 const oranges=inst(new THREE.IcosahedronGeometry(1,0),lam(0xf08a1c),4200,false);
-function addTree(x,z,s,fruit,collide){put(trunks,x,0,z,s,1.25*s,s);const cy=1.25*s+.85*s;put(crowns,x,cy,z,1.45*s,1.25*s,1.45*s,[0x3f7a2e,0x4a8634,0x376d29,0x55913a][Math.floor(rnd()*4)],rnd()*3);
+function addTree(x,z,s,fruit,collide){put(trunks,x,0,z,s,1.25*s,s);const cy=1.25*s+.85*s;const ipe=!fruit&&collide&&rnd()<.1;put(crowns,x,cy,z,1.45*s,1.25*s,1.45*s,ipe?(rnd()<.6?0xe8c22a:0xc768b4):[0x3f7a2e,0x4a8634,0x376d29,0x55913a,0x5c8f2f,0x356a32][Math.floor(rnd()*6)],rnd()*3);
   if(fruit)for(let k=0;k<3;k++){const a=rnd()*6.28,e=R(-.3,.5);put(oranges,x+Math.cos(a)*1.35*s*Math.cos(e),cy+Math.sin(e)*1.15*s,z+Math.sin(a)*1.35*s*Math.cos(e),.16,.16,.16);}
   if(collide){const key=Math.floor(x/8)+','+Math.floor(z/8);if(!treeGrid.has(key))treeGrid.set(key,[]);treeGrid.get(key).push({x,z,r:.45});}}
 const KEEP=[[163,178,-202,120],[-101,-84,-202,120],[-82,162,123,134],[-52,32,-286,-203],[78,168,-294,-203]];const kept=(x,z)=>KEEP.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d);
@@ -574,7 +593,7 @@ for(const cy of CITIES){for(const L of cy.SZ)for(const bx of cy.BX){if(rnd()<.3)
 
 /* ---------- edge parking (45°), Atacadinho and the juice factory ---------- */
 const PADS=[[165,175,-200,118],[-95,-85,-200,118],[-80,160,125,131],[-48,28,-247,-205],[82,162,-249,-205]];
-PADS.forEach(([a,b,c,d])=>flat(b-a,d-c,lam(0xffffff,{map:asphTex}),(a+b)/2,.021,(c+d)/2));
+PADS.forEach(([a,b,c,d])=>flat(b-a,d-c,asphFor(b-a,d-c),(a+b)/2,.021,(c+d)/2));
 const lineGeo=new THREE.PlaneGeometry(1,1);lineGeo.rotateX(-Math.PI/2);const pLines=inst(lineGeo,new THREE.MeshBasicMaterial({color:0xeeeeea}),900,false);pLines.receiveShadow=false;
 const truckW=new THREE.CylinderGeometry(.3,.3,.2,10);truckW.rotateZ(Math.PI/2);
 const PKI=CARM.map((M,mi)=>{const o={};for(const k in M.g)o[k]=inst(M.g[k],k==='paint'?new THREE.MeshStandardMaterial({color:0xffffff,metalness:.45,roughness:.32,envMap:envDay,envMapIntensity:.9}):CMAT[k],mi===5?4:120,k==='paint'||k==='box');if(o.paint)CARMATS.push(o.paint.material);return o;});
