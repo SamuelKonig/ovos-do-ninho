@@ -446,6 +446,49 @@ const FAC=[0,1,2,3].map(k=>{const t=facadeTex(k,false),e=facadeTex(k,true);for(c
 const shopTex=ctex(256,128,(g,w,h)=>{const cols=['#c0392b','#2a64b8','#f2b632','#2f8a45'];for(let i=0;i<4;i++){const x=i*64;g.fillStyle=cols[(i*3)%4];g.fillRect(x,0,64,38);g.fillStyle='#fff';g.fillRect(x+8,14,48,8);const gr=g.createLinearGradient(x,40,x+64,128);gr.addColorStop(0,'#a9c2cf');gr.addColorStop(.5,'#3c5363');gr.addColorStop(1,'#8fa9b8');g.fillStyle=gr;g.fillRect(x+3,42,58,84);g.fillStyle='#d9d9d4';g.fillRect(x,38,64,4);g.fillRect(x,38,3,90);g.fillRect(x+30,42,3,86);}g.fillStyle='#8a8f92';g.fillRect(0,0,6,6);});shopTex.wrapS=shopTex.wrapT=THREE.RepeatWrapping;
 function uvBox(w,h,d,mw,mh){const geo=new THREE.BoxGeometry(w,h,d);const uv=geo.attributes.uv;const fw=[d,d,0,0,w,w];for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;if(f===2||f===3)uv.setXY(i,.01,.99);else uv.setXY(i,uv.getX(i)*fw[f]/mw,uv.getY(i)*h/mh);}return geo;}
 const TOWERS=[],TOWER_MESHES=[],TOWER_MATS=[];
+function buildPrefeitura(bx,bz){const y0=.18,BW=22,BD=12,BH=11,fz=bz+1.5,cream=0xf1e6cf;
+  const facT=ctex(512,256,(g,w,h)=>{g.fillStyle='#efe3c8';g.fillRect(0,0,w,h);for(let i=0;i<1500;i++){g.fillStyle=`rgba(${190+rnd()*40},${170+rnd()*40},${130+rnd()*40},.18)`;g.fillRect(rnd()*w,rnd()*h,2,2);}
+    g.fillStyle='#d9c9a6';for(const y of[0,82,166,248])g.fillRect(0,y,w,8);g.fillStyle='#cdbb94';g.fillRect(0,0,w,22);
+    for(let f=0;f<3;f++)for(let i=0;i<9;i++){const x=12+i*56,y=30+f*82;g.fillStyle='#f7f1e3';g.fillRect(x-4,y-4,36,62);g.fillStyle='#2c3a44';g.fillRect(x,y,28,54);g.fillStyle='rgba(160,200,220,.25)';g.fillRect(x+2,y+2,11,24);g.fillRect(x+15,y+2,11,24);g.fillStyle='#f7f1e3';g.fillRect(x,y+26,28,3);g.fillRect(x+13,y,2,54);
+      if(f<2){g.fillStyle='#d9c9a6';g.beginPath();g.moveTo(x-6,y-5);g.lineTo(x+14,y-14);g.lineTo(x+34,y-5);g.fill();}}});
+  const sideT=facT.clone();sideT.needsUpdate=true;sideT.wrapS=THREE.RepeatWrapping;sideT.repeat.set(.55,1);
+  const facM=lam(0xffffff,{map:facT}),sideM=lam(0xffffff,{map:sideT}),plain=lam(cream),stone=lam(0xb8b1a2),roofM=lam(0x7d8a86);
+  const body=mesh(new THREE.BoxGeometry(BW,BH,BD),[sideM,sideM,plain,plain,facM,facM],bx,y0+1+BH/2,fz-BD/2,true);
+  mesh(new THREE.BoxGeometry(BW+1,1,BD+1),stone,bx,y0+.5,fz-BD/2,true);
+  mesh(new THREE.BoxGeometry(BW+.8,.5,BD+.8),lam(0xe2d3b2),bx,y0+1+BH+.25,fz-BD/2,true);
+  mesh(new THREE.BoxGeometry(BW+.4,.9,BD+.4),plain,bx,y0+1+BH+.95,fz-BD/2,true);
+  for(let i=0;i<22;i++)mesh(new THREE.BoxGeometry(.3,.6,.3),lam(0xfaf4e6),bx-BW/2+.5+i*(BW-1)/21,y0+1+BH+1.7,fz+.15,false);
+  mesh(new THREE.BoxGeometry(BW+.4,.2,.4),plain,bx,y0+1+BH+2.05,fz+.15,false);
+  // portico
+  const PW=9.5,pz=fz+3.2,ch=7.4;mesh(new THREE.BoxGeometry(PW+1,1.2,4),stone,bx,y0+.6,fz+1.9,true);
+  for(let k=0;k<5;k++)mesh(new THREE.BoxGeometry(PW+1+k*.0+1.6,.22,.55),stone,bx,y0+.11+k*.22,pz+1.2+.4-k*.36+1.0,false);
+  for(let i=0;i<6;i++){const x=bx-PW/2+.6+i*(PW-1.2)/5;mesh(new THREE.CylinderGeometry(.36,.42,ch,14),lam(0xf8f2e2),x,y0+1.2+ch/2,pz,true);mesh(new THREE.BoxGeometry(1,.3,1),lam(0xf8f2e2),x,y0+1.35,pz,false);mesh(new THREE.BoxGeometry(1,.3,1),lam(0xf8f2e2),x,y0+1.2+ch-.15,pz,false);}
+  mesh(new THREE.BoxGeometry(PW+.6,1.2,4.2),plain,bx,y0+1.2+ch+.6,fz+1.9,true);
+  const signT=ctex(512,64,(g,w,h)=>{g.fillStyle='#e8dbbd';g.fillRect(0,0,w,h);g.fillStyle='#5a4a32';g.font='700 34px "DM Serif Display", serif';g.textAlign='center';g.textBaseline='middle';g.fillText('PREFEITURA MUNICIPAL',w/2,h/2+2);});
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(PW,1.05),new THREE.MeshBasicMaterial({map:signT}));sg.position.set(bx,y0+1.2+ch+.6,fz+4.01);scene.add(sg);
+  const tri=new THREE.Shape();tri.moveTo(-(PW+.6)/2,0);tri.lineTo((PW+.6)/2,0);tri.lineTo(0,2.3);tri.closePath();const tg=new THREE.ExtrudeGeometry(tri,{depth:4.2,bevelEnabled:false});tg.translate(0,0,-2.1);
+  const ped=new THREE.Mesh(tg,plain);ped.position.set(bx,y0+1.2+ch+1.2,fz+1.9);ped.castShadow=true;scene.add(ped);
+  const crest=new THREE.Mesh(new THREE.CircleGeometry(.65,20),new THREE.MeshBasicMaterial({map:ctex(64,64,(g,w,h)=>{g.fillStyle='#e8dbbd';g.fillRect(0,0,w,h);g.fillStyle='#2f6680';g.beginPath();g.moveTo(16,10);g.lineTo(48,10);g.lineTo(48,36);g.quadraticCurveTo(32,56,16,36);g.fill();g.fillStyle='#f2c230';g.fillRect(29,14,6,30);g.fillRect(20,22,24,6);})}));crest.position.set(bx,y0+1.2+ch+2,fz+4.02);scene.add(crest);
+  for(const s of[1,-1]){const sr=mesh(new THREE.BoxGeometry(.3,2.45,4.3),roofM,bx+s*(PW+.6)/4,y0+1.2+ch+1.2+1.15,fz+1.9,false);sr.rotation.z=s*Math.atan2(2.3,(PW+.6)/2)+(s>0?-Math.PI/2:Math.PI/2);sr.scale.set(1,1,1);sr.visible=false;}
+  mesh(new THREE.BoxGeometry(2.4,3.4,.3),lam(0x5a3a22),bx,y0+1.2+1.7,fz+.02,false);mesh(new THREE.BoxGeometry(2.8,.3,.35),plain,bx,y0+1.2+3.55,fz+.03,false);
+  // clock tower
+  const tx=bx,tz=fz-BD/2,ty=y0+1+BH+1.4;const tw=mesh(new THREE.BoxGeometry(4,4.2,4),plain,tx,ty+2.1,tz,true);mesh(new THREE.BoxGeometry(4.5,.4,4.5),lam(0xe2d3b2),tx,ty+4.3,tz,false);
+  const clk=ctex(128,128,(g,w,h)=>{g.fillStyle='#fbf8ef';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.strokeStyle='#3b3226';g.lineWidth=5;g.stroke();g.fillStyle='#3b3226';for(let i=0;i<12;i++){const a=i*Math.PI/6;g.fillRect(64+Math.cos(a)*48-3,64+Math.sin(a)*48-3,6,6);}g.lineWidth=6;g.beginPath();g.moveTo(64,64);g.lineTo(64,24);g.stroke();g.lineWidth=5;g.beginPath();g.moveTo(64,64);g.lineTo(92,72);g.stroke();});
+  for(const[dx,dz,ry]of[[0,2.01,0],[0,-2.01,Math.PI],[2.01,0,Math.PI/2],[-2.01,0,-Math.PI/2]]){const c=new THREE.Mesh(new THREE.CircleGeometry(1.25,24),new THREE.MeshBasicMaterial({map:clk}));c.position.set(tx+dx,ty+2.3,tz+dz);c.rotation.y=ry;scene.add(c);}
+  const dome=mesh(new THREE.SphereGeometry(2,20,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x5f8f86,metalness:.5,roughness:.4,envMap:envDay}),tx,ty+4.5,tz,true);
+  mesh(new THREE.CylinderGeometry(.05,.05,3,6),lam(0x444444),tx,ty+7.6,tz,false);
+  regTower([body,tw]);
+  // praça em frente: pedra portuguesa, canteiros, mastros, palmeiras imperiais
+  const pedT=ctex(128,128,(g,w,h)=>{g.fillStyle='#ece6da';g.fillRect(0,0,w,h);g.fillStyle='#2b2b2b';for(let y=0;y<h;y+=32){g.beginPath();for(let x=0;x<=w;x+=2)g.lineTo(x,y+12+Math.sin(x/w*Math.PI*2)*10);for(let x=w;x>=0;x-=2)g.lineTo(x,y+20+Math.sin(x/w*Math.PI*2)*10);g.fill();}for(let i=0;i<500;i++){g.fillStyle='rgba(0,0,0,.08)';g.fillRect(rnd()*w,rnd()*h,2,2);}},[5,1.6]);
+  flat(26,8.6,lam(0xffffff,{map:pedT}),bx,.2,bz+10.3);
+  for(const s of[1,-1]){flat(5,3.2,lam(0x4f8a35),bx+s*8.6,.21,bz+10.6);for(let k=0;k<5;k++)mesh(new THREE.IcosahedronGeometry(.4,0),lam([0xd94f6a,0xf2c230,0xe86b2c][k%3]),bx+s*8.6-2+k,.5,bz+10.6+(k%2?.6:-.6),false);
+    const px=bx+s*12.2,pzz=bz+8;mesh(new THREE.CylinderGeometry(.22,.3,11,8),lam(0x9c948a),px,5.7,pzz,true);for(let k=0;k<8;k++){const lf=mesh(new THREE.ConeGeometry(.35,3.4,4),lam(0x3c7a2c),px,11.2,pzz,true);lf.rotation.z=1.15;lf.rotation.y=k*Math.PI/4;lf.position.x+=Math.cos(k*Math.PI/4)*1.4;lf.position.z-=Math.sin(k*Math.PI/4)*1.4;lf.rotation.order='YZX';}}
+  const flags=[(g,w,h)=>{g.fillStyle='#1f9a46';g.fillRect(0,0,w,h);g.fillStyle='#f6cf2f';g.beginPath();g.moveTo(w/2,5);g.lineTo(w-6,h/2);g.lineTo(w/2,h-5);g.lineTo(6,h/2);g.fill();g.fillStyle='#1d3f8f';g.beginPath();g.arc(w/2,h/2,h*.22,0,7);g.fill();},
+    (g,w,h)=>{for(let i=0;i<13;i++){g.fillStyle=i%2?'#fff':'#111';g.fillRect(0,i*h/13,w,h/13+1);}g.fillStyle='#c8102e';g.fillRect(0,0,w*.38,h*.54);g.fillStyle='#fff';g.beginPath();g.arc(w*.19,h*.27,h*.14,0,7);g.fill();},
+    (g,w,h)=>{g.fillStyle='#f4efe2';g.fillRect(0,0,w,h);g.fillStyle='#2e7d32';g.beginPath();g.moveTo(0,h);g.lineTo(w*.45,0);g.lineTo(w*.62,0);g.lineTo(w*.17,h);g.fill();g.fillStyle='#b71c1c';g.beginPath();g.moveTo(w,0);g.lineTo(w*.55,h);g.lineTo(w*.38,h);g.lineTo(w*.83,0);g.fill();g.fillStyle='#2f6680';g.beginPath();g.moveTo(w*.38,h*.25);g.lineTo(w*.62,h*.25);g.lineTo(w*.62,h*.55);g.quadraticCurveTo(w*.5,h*.8,w*.38,h*.55);g.fill();}];
+  flags.forEach((fd,i)=>{const fx=bx-3+i*3,fzz=bz+13.2;mesh(new THREE.CylinderGeometry(.06,.08,9,8),lam(0xd9dcdd),fx,4.7,fzz,true);const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.25),new THREE.MeshLambertMaterial({map:ctex(96,64,fd),side:THREE.DoubleSide}));fl.position.set(fx+.95,8.4,fzz);scene.add(fl);});
+  for(const s of[1,-1])mesh(new THREE.BoxGeometry(2,.45,.6),lam(0xb8b1a2),bx+s*4.5,.42,bz+8.4,false);
+}
 function regTower(meshes){const rec={meshes,mats:[]};meshes.forEach(m=>{m.userData.grp=rec;TOWER_MESHES.push(m);(Array.isArray(m.material)?m.material:[m.material]).forEach(q=>{q.transparent=true;if(!rec.mats.includes(q))rec.mats.push(q);});});TOWERS.push(rec);}
 function tower(x,z,w,d,h){const k=Math.floor(rnd()*4),F=FAC[k];const body=lam(0xffffff,{map:F.t,emissiveMap:F.e,emissive:0x000000});TOWER_MATS.push(body);const parts=[];
   const add=(geo,mat,px,py,pz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(px,py,pz);m.castShadow=m.receiveShadow=true;scene.add(m);parts.push(m);return m;};
@@ -463,7 +506,7 @@ for(const B of BLOCKS){const bx=B.bx,bz=B.bz,cid=B.c.id;
   put(sideWalks,bx,.09,bz,30,.18,30);boxes.push({x0:bx-15,x1:bx+15,z0:bz-15,z1:bz+15,rc:CRN});
   const key=bx+','+bz;
   if((cid==='ara'&&key==='20,20')||(cid==='ame'&&key==='20,500')){if(cid==='ame'){mesh(new THREE.BoxGeometry(8,7,11),lam(0xf2ede2),bx+7,3.68,bz-6,true);mesh(new THREE.BoxGeometry(3.4,13,3.4),lam(0xf2ede2),bx+7,6.68,bz+1.5,true);mesh(new THREE.ConeGeometry(2.5,4,4),lam(0x7a8a8f),bx+7,15.2,bz+1.5,true).rotation.y=Math.PI/4;}flat(26,26,lam(0x5f9a3f),bx,.19,bz);for(let k=0;k<7;k++)addTree(bx+R(-10,10),bz+R(-10,10),R(1.3,1.8),false,false);mesh(new THREE.CylinderGeometry(2.4,2.8,.8,16),lam(0xd8d2c4),bx,.6,bz,true);continue;}
-  if(cid==='ara'&&key==='20,-20'){mesh(new THREE.BoxGeometry(12,10,18),lam(0xf2ede2),bx,5.18,bz-1,true);const tw=mesh(new THREE.BoxGeometry(5,20,5),lam(0xf2ede2),bx,10.18,bz+9,true);regTower([tw]);mesh(new THREE.ConeGeometry(3.6,6,4),lam(0x7a8a8f),bx,23.2,bz+9,true).rotation.y=Math.PI/4;const rf=mesh(new THREE.CylinderGeometry(.01,7.6,4,4,1),lam(0x9a4a2c),bx,12.2,bz-1,true);rf.rotation.y=Math.PI/4;rf.scale.set(1,1,1.55);continue;}
+  if(cid==='ara'&&key==='20,-20'){buildPrefeitura(bx,bz);continue;}
   const v=VAR.find(o=>o.bx===bx&&o.bz===bz)||POSTOS.find(o=>o.bx===bx&&o.bz===bz);
   if(cid==='ara'&&!v&&Math.abs(bx-40)<=60&&Math.abs(bz)<=60&&rnd()<.75){tower(bx-5,bz-4,R(12,15),R(12,15),R(16,34));if(rnd()<.55)tower(bx+7,bz+8,R(9,11),R(9,11),R(12,24));continue;}
   if(cid==='sca'&&!v&&rnd()<.45){tower(bx-5,bz-4,R(12,15),R(12,15),R(18,38));if(rnd()<.6)tower(bx+7,bz+8,R(9,11),R(9,11),R(14,26));continue;}
