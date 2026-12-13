@@ -1312,7 +1312,7 @@ function game(dt,I){
   // HUD
   $('#cash').textContent=fmtR(G.money);$('#clock').textContent=`${clockTxt()} · ${G.zm?'Noite dos Zumbis':G.night?'Noite com chuva':'Turno do dia'}`;
   if(G.zm){G.fireCd-=dt;updAim();if(mouseFire&&mAim.on)fire(true);else if(K.KeyF||K.KeyJ||T.s||mouseFire)fire(false);const al=zombies.filter(z=>z.on&&z.state!=='dead').length;$('#zWave').textContent=G.wave?`Onda ${G.wave}`:'Prepare-se…';$('#zInfo').textContent=G.waveBreak>0&&G.wave?`Próxima onda em ${Math.ceil(G.waveBreak)} s · ${G.kills} derrubados`:`${al+G.toSpawn} zumbis · ${G.kills} derrubados`;$('#hpFill').style.width=G.hp.toFixed(0)+'%';}
-  if(SV.nitro>0){const N=NIT[SV.nitro];const want=(K.ShiftLeft||K.ShiftRight||T.n)&&G.fuel>0;boosting=want&&G.nitroT>.05;if(boosting)G.nitroT=Math.max(0,G.nitroT-dt);else G.nitroT=Math.min(N.cap,G.nitroT+dt*N.cap/9);$('#nitFill').style.width=(G.nitroT/N.cap*100).toFixed(0)+'%';}else boosting=false;
+  if(SV.nitro>0){const N=NIT[SV.nitro];const want=(K.ShiftLeft||K.ShiftRight||T.n)&&G.fuel>0;boosting=!!(want&&G.nitroT>.05);if(boosting)G.nitroT=Math.max(0,G.nitroT-dt);else G.nitroT=Math.min(N.cap,G.nitroT+dt*N.cap/9);$('#nitFill').style.width=(G.nitroT/N.cap*100).toFixed(0)+'%';}else boosting=false;
   const tg=target();$('#goalTxt').textContent=tg.label;const dx=tg.x-C.x,dz=tg.z-C.z,dist=Math.hypot(dx,dz);$('#goalDist').textContent=dist<6?'Você chegou: pare no círculo':`${Math.round(dist)} m`;
   const fx=Math.sin(C.h),fz=Math.cos(C.h);const lx=dx*-fz+dz*fx,lz=dx*fx+dz*fz;$('#arrow').style.transform=`rotate(${Math.atan2(lx,lz)}rad)`;
   $('#lvl').textContent=`Nível ${LVL}`;$('#xpFill').style.width=(xpPct()*100).toFixed(1)+'%';const fp=G.fuel/VS.tank;const ff=$('#fuelFill');ff.style.width=(fp*100).toFixed(1)+'%';ff.classList.toggle('low',fp<.2);$('#fuelTxt').textContent=`Gasolina ${Math.round(G.fuel)} L`;
@@ -1340,7 +1340,7 @@ function visuals(dt,I,playing){
   P.body.rotation.z+=((I.yaw*I.vf*.004*VS.roll)-P.body.rotation.z)*Math.min(1,dt*6);
   P.wheels.forEach(w=>w.rotation.x+=I.vf/.3*dt);
   if(P.turret){let da=(P.turretAim||0)-P.turret.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));P.turret.rotation.y+=da*Math.min(1,dt*10);}
-  P.flame.visible=boosting&&playing;if(P.flame.visible){const f=.8+Math.random()*.5;P.flame.scale.set(f,f,1);}P.steer.forEach(s=>s.rotation.y=-C.steer*I.maxSteer);
+  P.flame.visible=!!(boosting&&playing);if(P.flame.visible){const f=.8+Math.random()*.5;P.flame.scale.set(f,f,1);}P.steer.forEach(s=>s.rotation.y=-C.steer*I.maxSteer);
   const loaded=G&&G.eggs>0;if(P.rearGlass.map!==(loaded?cratesTex:null)){P.rearGlass.map=loaded?cratesTex:null;P.rearGlass.color.set(loaded?0xffffff:0x22302c);P.rearGlass.needsUpdate=true;}
   sun.position.set(C.x+60,90,C.z+40);sun.target.position.set(C.x,0,C.z);
   // zones
