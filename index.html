@@ -1259,10 +1259,15 @@ function buildPicape(){
   const glass=new THREE.MeshStandardMaterial({color:0x22302c,metalness:.4,roughness:.06,side:THREE.DoubleSide,envMap:envDay,envMapIntensity:1.2});
   const rearGlass=new THREE.MeshStandardMaterial({color:0x22302c,metalness:.3,roughness:.15,side:THREE.DoubleSide});
   const quad=(pts,mat)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts.flat(),3));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);body.add(m);return m;};
-  quad([[.8,1.17,1.15],[-.8,1.17,1.15],[-.76,1.71,.56],[.76,1.71,.56]],glass);
+  quad([[.79,1.2,1.19],[-.79,1.2,1.19],[-.75,1.74,.6],[.75,1.74,.6]],glass);
   const pane=(z0,z1,y0,y1,x,mat)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(z1-z0,y1-y0),mat);m.rotation.y=Math.PI/2;m.position.set(x,(y0+y1)/2,(z0+z1)/2);body.add(m);};
-  for(const x of[.876,-.876]){pane(-.02,.95,1.2,1.66,x,glass);pane(-.8,-.1,1.2,1.66,x,rearGlass);}
-  {const m=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.42),rearGlass);m.rotation.y=Math.PI;m.position.set(0,1.42,-.935);body.add(m);}
+  for(const sx of[1,-1]){const x=sx*.892;pane(.04,1.0,1.2,1.64,x,glass);pane(-.8,-.08,1.2,1.64,x,rearGlass);
+    const bx2=(w,h,d,yy,zz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),black);m.position.set(sx*.895,yy,zz);body.add(m);};
+    bx2(.03,.5,.1,1.42,-.03);bx2(.03,.05,1.95,1.18,.08);bx2(.03,.05,1.95,1.665,.08);
+    for(const zz of[1.08,-.03,-.86])bx2(.025,.62,.025,.84,zz);bx2(.025,.025,1.94,.53,.11);
+    bx2(.04,.05,.18,1.0,.78);bx2(.04,.05,.18,1.0,-.3);
+    const mir=new THREE.Mesh(new THREE.BoxGeometry(.14,.16,.22),black);mir.position.set(sx*.99,1.3,1.02);body.add(mir);}
+  {const m=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.42),rearGlass);m.rotation.y=Math.PI;m.position.set(0,1.42,-.955);body.add(m);}
   const box=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;body.add(m);return m;};
   const cyl=(r,len,mat,x,y,z,rx,rz)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,10),mat);m.position.set(x,y,z);m.rotation.set(rx||0,0,rz||0);m.castShadow=true;body.add(m);return m;};
   /* caçamba: forro preto, bordas, santo antônio, cargas */
@@ -1284,7 +1289,7 @@ function buildPicape(){
   const headMat=new THREE.MeshStandardMaterial({color:0xdedccf,emissive:0x000000,roughness:.2});
   const amber=new THREE.MeshStandardMaterial({color:0xe39a2a,emissive:0x3a2000,roughness:.3});
   const tailMat=new THREE.MeshStandardMaterial({color:0x8e1d18,emissive:0x220000,roughness:.3});
-  for(const s of[1,-1]){box(.34,.2,.05,headMat,s*.6,.94,2.5);box(.14,.2,.05,amber,s*.84,.94,2.49);box(.1,.36,.05,tailMat,s*.78,.92,-2.48);box(.08,.12,.18,black,s*.95,1.42,1.05);}
+  for(const s of[1,-1]){box(.34,.2,.05,headMat,s*.6,.94,2.5);box(.14,.2,.05,amber,s*.84,.94,2.49);box(.1,.36,.05,tailMat,s*.78,.92,-2.48);}
   aux.userData.head=true;
   const pl=new THREE.MeshBasicMaterial({map:plateTex});const pf=new THREE.Mesh(new THREE.PlaneGeometry(.42,.13),pl);pf.position.set(0,.58,2.64);body.add(pf);const pr=pf.clone();pr.position.set(0,.58,-2.64);pr.rotation.y=Math.PI;body.add(pr);
   const dmat=new THREE.MeshBasicMaterial({map:labelTex});for(const s of[1,-1]){const d=new THREE.Mesh(new THREE.PlaneGeometry(.9,.45),dmat);d.position.set(s*.877,.86,.35);d.rotation.y=s*Math.PI/2;body.add(d);}
