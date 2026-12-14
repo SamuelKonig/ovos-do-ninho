@@ -71,3 +71,7 @@ Desenvolvido com o **Claude (Anthropic)** como par de programação.
 ## English edition
 
 An English build lives in [`en/index.html`](en/index.html). It is generated from the Portuguese source with `python3 tools/build_en.py index.html en/index.html`.
+
+## Vídeo
+
+[Noite dos Zumbis em ação (37 s)](docs/noite-dos-zumbis.mp4) — gravado quadro a quadro com `tools/video/film_zumbis.py` (Playwright + ffmpeg).
