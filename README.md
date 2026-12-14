@@ -67,3 +67,7 @@ Ou sirva a pasta: `npx serve .`
 
 Ideia, direção e testes: **Samuel Konig (Trento)**.
 Desenvolvido com o **Claude (Anthropic)** como par de programação.
+
+## English edition
+
+An English build lives in [`en/index.html`](en/index.html). It is generated from the Portuguese source with `python3 tools/build_en.py index.html en/index.html`.
