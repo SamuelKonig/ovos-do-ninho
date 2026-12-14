@@ -1423,6 +1423,11 @@ function drawMini(){const W=mini.width,H=mini.height,cx=W/2,cy=H/2,s=W/320;mc.se
 
 /* ---------- input ---------- */
 const K={},T={};
+function cheat(t){t=(t||'').toUpperCase().replace(/[^A-Z]/g,'');let m=null;
+  if(t==='OVODEOURO'){SV.cash+=10000;m='Cheat: +R$ 10,000!';}
+  else if(t==='GALOCANTOU'){SV.xp=Math.max(SV.xp,xpFor(LVL+5));m='Cheat: +5 levels!';}
+  if(!m)return null;const a=LVL;LVL=levelOf(SV.xp);if(LVL>a)onLevelUp(a,LVL);applyUnlocks();VS=vehSpec();saveNow();if(G&&G.running)addMoney(0);showBest();sfx('pop');return m;}
+let cheatBuf='';addEventListener('keydown',e=>{if(e.key&&e.key.length===1&&/[a-z]/i.test(e.key)&&!(e.target&&e.target.tagName==='TEXTAREA')){cheatBuf=(cheatBuf+e.key.toUpperCase()).slice(-12);for(const c of['OVODEOURO','GALOCANTOU'])if(cheatBuf.endsWith(c)){cheatBuf='';const m=cheat(c);if(m){toast(m,'good');if(!$('#garage').hidden)renderGarage(m);}}}});
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();K[e.code]=true;
   if(!G||!G.running)return;if(e.code==='Escape'||e.code==='KeyP')setPause(!G.paused);if(e.code==='KeyC')cycleCam();if(e.code==='KeyH')horn();if(e.code==='KeyL'){setLights(!lightsOn);toast(lightsOn?'Headlights on':'Headlights off','info');}if(e.code==='KeyG')toggleQual();});
 addEventListener('keyup',e=>{K[e.code]=false;});
@@ -1488,7 +1493,7 @@ $('#gBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='copy'){const code=encodeSave();let ok=false;try{navigator.clipboard.writeText(code).then(()=>{const m=$('#gMsg');if(m)m.textContent='Code copied. Paste it on the other device under Garage > Paste code.';}).catch(()=>{});ok=true;}catch(_){}
     renderGarage(ok?'Copying the code…':'');$('#codeBox').innerHTML='<textarea id="code" readonly></textarea>';$('#code').value=code;$('#code').select();return;}
   if(a==='paste'){renderGarage();$('#codeBox').innerHTML='<textarea id="code" placeholder="Paste your NINHO1... code here"></textarea><button class="gbtn" data-a="load" style="margin-top:8px">Load progress</button>';$('#code').focus();return;}
-  if(a==='load'){const t=($('#code').value||'').trim();try{if(!t.startsWith('NINHO1.'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));SV=cleanSave(o);LVL=levelOf(SV.xp);PARATI.paint.color.set(SV.col.parati);KOMBI.paint.color.set(SV.col.kombi);NIVA.paint.color.set(SV.col.niva);selectVeh(SV.veh);applyUnlocks();updMotorLook();saveNow();msg='Progress loaded!';}catch(_){msg='Invalid code. Make sure you copied all of it.';}}
+  if(a==='load'){const t=($('#code').value||'').trim();const cm=cheat(t);if(cm){renderGarage(cm);return;}try{if(!t.startsWith('NINHO1.'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));SV=cleanSave(o);LVL=levelOf(SV.xp);PARATI.paint.color.set(SV.col.parati);KOMBI.paint.color.set(SV.col.kombi);NIVA.paint.color.set(SV.col.niva);selectVeh(SV.veh);applyUnlocks();updMotorLook();saveNow();msg='Progress loaded!';}catch(_){msg='Invalid code. Make sure you copied all of it.';}}
   if(a==='reset'){if(!resetArm){resetArm=true;renderGarage('This erases your level, cash, upgrades, the Mini Jeep, the Pickup and the Van. Tap again to confirm.');return;}resetArm=false;SV=cleanSave(null);LVL=1;PARATI.paint.color.set(SV.col.parati);KOMBI.paint.color.set(SV.col.kombi);NIVA.paint.color.set(SV.col.niva);selectVeh('parati');applyUnlocks();updMotorLook();saveNow();msg='Progress reset. Starting from level 1.';}
   renderGarage(msg);});
 $('#bGar').onclick=()=>openGarage('menu');

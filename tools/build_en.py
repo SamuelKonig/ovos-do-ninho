@@ -42,7 +42,7 @@ R("`Subiu para o nível ${b}!`", "`Level up! You are now level ${b}`", 1)
 T = {
 # menu / hud / general
 "Não foi possível carregar o motor 3D. Recarregue a página.": "Could not load the 3D engine. Please reload the page.",
-"Turno do dia": "Day shift", "Noite com chuva": "Rainy night", "Noite dos Zumbis": "Zombie Night",
+"Cheat: +R$ 10.000!": "Cheat: +R$ 10,000!", "Cheat: +5 níveis!": "Cheat: +5 levels!", "Turno do dia": "Day shift", "Noite com chuva": "Rainy night", "Noite dos Zumbis": "Zombie Night",
 "Noite dos Zumbis · libera no nível ": "Zombie Night · unlocks at level ",
 "Noite dos Zumbis! Segure F (ou o botão Ovo) para atirar. Sobreviva até o amanhecer.": "Zombie Night! Hold F (or the Egg button) to shoot. Survive until dawn.",
 "Noite de chuva: pista lisa e ovo mais frágil": "Rainy night: slippery roads and fragile eggs",
